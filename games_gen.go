@@ -411,6 +411,7 @@ func (s GamesService) Current(ctx context.Context, username string, opts *GamesC
 	}
 	r.args = []string{username}
 	r.query = url.Values{}
+	r.query.Set("pgnInJson", "false")
 	if opts != nil {
 		setOptional(r.query, "moves", opts.Moves)
 		setOptional(r.query, "pgnInJson", opts.PGNInJSON)
@@ -437,9 +438,9 @@ func (s GamesService) CurrentPGN(ctx context.Context, username string, opts *Gam
 	}
 	r.args = []string{username}
 	r.query = url.Values{}
+	r.query.Set("tags", "true")
 	if opts != nil {
 		setOptional(r.query, "moves", opts.Moves)
-		setOptional(r.query, "pgnInJson", opts.PGNInJSON)
 		setOptional(r.query, "tags", opts.Tags)
 		setOptional(r.query, "clocks", opts.Clocks)
 		setOptional(r.query, "evals", opts.Evals)

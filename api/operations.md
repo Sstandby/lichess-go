@@ -169,18 +169,18 @@ Select a method to open its Go definition. Hover over its link to see the OpenAP
 | Method | Endpoint | Response | OAuth scopes |
 |---|---|---|---|
 | [AddIDs](../games_gen.go#L377 "gamesByIdsAdd") | `POST /api/stream/games/{streamId}/add` | JSON | — |
-| [Bookmark](../games_gen.go#L459 "bookmarkToggle") | `POST /bookmark/{gameId}` | Empty | `preference:write` |
+| [Bookmark](../games_gen.go#L460 "bookmarkToggle") | `POST /bookmark/{gameId}` | Empty | `preference:write` |
 | [Bookmarks](../games_gen.go#L134 "apiExportBookmarks") | `GET /api/games/export/bookmarks` | NDJSON | — |
 | [BookmarksPGN](../games_gen.go#L164 "apiExportBookmarks") | `GET /api/games/export/bookmarks` | PGN | — |
 | [ByUser](../games_gen.go#L232 "apiGamesUser") | `GET /api/games/user/{username}` | NDJSON | — |
 | [ByUserPGN](../games_gen.go#L271 "apiGamesUser") | `GET /api/games/user/{username}` | PGN | — |
 | [Chat](../games_gen.go#L37 "gameChatGet") | `GET /api/game/{gameId}/chat` | JSON | — |
 | [Current](../games_gen.go#L404 "apiUserCurrentGame") | `GET /api/user/{username}/current-game` | JSON | — |
-| [CurrentPGN](../games_gen.go#L430 "apiUserCurrentGame") | `GET /api/user/{username}/current-game` | PGN | — |
-| [Export](../games_gen.go#L489 "gamePgn") | `GET /game/export/{gameId}` | JSON | — |
+| [CurrentPGN](../games_gen.go#L431 "apiUserCurrentGame") | `GET /api/user/{username}/current-game` | PGN | — |
+| [Export](../games_gen.go#L490 "gamePgn") | `GET /game/export/{gameId}` | JSON | — |
 | [ExportByIDs](../games_gen.go#L63 "gamesExportIds") | `POST /api/games/export/_ids` | NDJSON | — |
 | [ExportByIDsPGN](../games_gen.go#L90 "gamesExportIds") | `POST /api/games/export/_ids` | PGN | — |
-| [ExportPGN](../games_gen.go#L516 "gamePgn") | `GET /game/export/{gameId}` | PGN | — |
+| [ExportPGN](../games_gen.go#L517 "gamePgn") | `GET /game/export/{gameId}` | PGN | — |
 | [Import](../games_gen.go#L309 "gameImport") | `POST /api/import` | JSON | — |
 | [ImportedPGN](../games_gen.go#L194 "apiImportedGamesUser") | `GET /api/games/export/imports` | PGN | — |
 | [Playing](../games_gen.go#L21 "apiAccountPlaying") | `GET /api/account/playing` | JSON | — |
@@ -207,17 +207,17 @@ Select a method to open its Go definition. Hover over its link to see the OpenAP
 
 | Method | Endpoint | Response | OAuth scopes |
 |---|---|---|---|
-| [Activity](../games_gen.go#L552 "apiPuzzleActivity") | `GET /api/puzzle/activity` | NDJSON | `puzzle:read` |
-| [Batch](../games_gen.go#L576 "apiPuzzleBatchSelect") | `GET /api/puzzle/batch/{angle}` | JSON | `puzzle:read` |
-| [CreateRace](../games_gen.go#L694 "racerPost") | `POST /api/racer` | JSON | `racer:write` |
-| [Daily](../games_gen.go#L619 "apiPuzzleDaily") | `GET /api/puzzle/daily` | JSON | — |
-| [Dashboard](../games_gen.go#L631 "apiPuzzleDashboard") | `GET /api/puzzle/dashboard/{days}` | JSON | `puzzle:read` |
-| [Get](../games_gen.go#L681 "apiPuzzleId") | `GET /api/puzzle/{id}` | JSON | — |
-| [Next](../games_gen.go#L650 "apiPuzzleNext") | `GET /api/puzzle/next` | JSON | `puzzle:read` |
-| [Race](../games_gen.go#L706 "racerGet") | `GET /api/racer/{id}` | JSON | — |
-| [Replay](../games_gen.go#L668 "apiPuzzleReplay") | `GET /api/puzzle/replay/{days}/{theme}` | JSON | `puzzle:read` |
-| [Solve](../games_gen.go#L599 "apiPuzzleBatchSolve") | `POST /api/puzzle/batch/{angle}` | JSON | `puzzle:write` |
-| [Storm](../games_gen.go#L723 "apiStormDashboard") | `GET /api/storm/dashboard/{username}` | JSON | — |
+| [Activity](../games_gen.go#L553 "apiPuzzleActivity") | `GET /api/puzzle/activity` | NDJSON | `puzzle:read` |
+| [Batch](../games_gen.go#L577 "apiPuzzleBatchSelect") | `GET /api/puzzle/batch/{angle}` | JSON | `puzzle:read` |
+| [CreateRace](../games_gen.go#L695 "racerPost") | `POST /api/racer` | JSON | `racer:write` |
+| [Daily](../games_gen.go#L620 "apiPuzzleDaily") | `GET /api/puzzle/daily` | JSON | — |
+| [Dashboard](../games_gen.go#L632 "apiPuzzleDashboard") | `GET /api/puzzle/dashboard/{days}` | JSON | `puzzle:read` |
+| [Get](../games_gen.go#L682 "apiPuzzleId") | `GET /api/puzzle/{id}` | JSON | — |
+| [Next](../games_gen.go#L651 "apiPuzzleNext") | `GET /api/puzzle/next` | JSON | `puzzle:read` |
+| [Race](../games_gen.go#L707 "racerGet") | `GET /api/racer/{id}` | JSON | — |
+| [Replay](../games_gen.go#L669 "apiPuzzleReplay") | `GET /api/puzzle/replay/{days}/{theme}` | JSON | `puzzle:read` |
+| [Solve](../games_gen.go#L600 "apiPuzzleBatchSolve") | `POST /api/puzzle/batch/{angle}` | JSON | `puzzle:write` |
+| [Storm](../games_gen.go#L724 "apiStormDashboard") | `GET /api/storm/dashboard/{username}` | JSON | — |
 
 ## Relations
 
@@ -277,11 +277,11 @@ Select a method to open its Go definition. Hover over its link to see the OpenAP
 
 | Method | Endpoint | Response | OAuth scopes |
 |---|---|---|---|
-| [ChannelFeed](../games_gen.go#L824 "tvChannelFeed") | `GET /api/tv/{channel}/feed` | NDJSON | — |
-| [Channels](../games_gen.go#L743 "tvChannels") | `GET /api/tv/channels` | JSON | — |
-| [Feed](../games_gen.go#L756 "tvFeed") | `GET /api/tv/feed` | NDJSON | — |
-| [Games](../games_gen.go#L778 "tvChannelGames") | `GET /api/tv/{channel}` | NDJSON | — |
-| [GamesPGN](../games_gen.go#L801 "tvChannelGames") | `GET /api/tv/{channel}` | PGN | — |
+| [ChannelFeed](../games_gen.go#L825 "tvChannelFeed") | `GET /api/tv/{channel}/feed` | NDJSON | — |
+| [Channels](../games_gen.go#L744 "tvChannels") | `GET /api/tv/channels` | JSON | — |
+| [Feed](../games_gen.go#L757 "tvFeed") | `GET /api/tv/feed` | NDJSON | — |
+| [Games](../games_gen.go#L779 "tvChannelGames") | `GET /api/tv/{channel}` | NDJSON | — |
+| [GamesPGN](../games_gen.go#L802 "tvChannelGames") | `GET /api/tv/{channel}` | PGN | — |
 
 ## Tablebase
 

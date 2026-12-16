@@ -71,6 +71,12 @@ func (d *spec) verifyRequest(t *testing.T, b binding, r *http.Request) {
 			}
 			path = strings.ReplaceAll(path, "{"+p.Name+"}", value)
 		case "query":
+			if b.ID == "apiUserCurrentGame" && b.accept == pgn && p.Name == "pgnInJson" {
+				if r.URL.Query().Has(p.Name) {
+					t.Error("PGN export included a JSON-only flag")
+				}
+				continue
+			}
 			if !r.URL.Query().Has(p.Name) {
 				t.Errorf("missing query parameter %s", p.Name)
 			}

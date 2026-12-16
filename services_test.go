@@ -81,6 +81,37 @@ func TestClientIdentityAndFormats(t *testing.T) {
 	}
 }
 
+func TestCurrentGameCacheKeys(t *testing.T) {
+	// A shared cache can serve the first representation for every Accept header.
+	cache := make(map[string]string)
+	c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		key := r.URL.RequestURI()
+		if _, ok := cache[key]; !ok {
+			cache[key] = `{"id":"abcdefgh"}`
+			if r.Header.Get("Accept") == "application/x-chess-pgn" {
+				cache[key] = "1. e4 e5 *"
+			}
+		}
+		io.WriteString(w, cache[key])
+	})
+	ctx := context.Background()
+	for _, opts := range []*GamesCurrentOptions{nil, {Tags: Ptr(false), PGNInJSON: Ptr(true)}} {
+		game, err := c.Games.Current(ctx, "alice", opts)
+		if err != nil || game.ID != "abcdefgh" {
+			t.Fatalf("unexpected current game: %v", err)
+		}
+		body, err := c.Games.CurrentPGN(ctx, "alice", opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pgn, err := io.ReadAll(body)
+		body.Close()
+		if err != nil || string(pgn) != "1. e4 e5 *" {
+			t.Fatalf("expected PGN, got %q: %v", pgn, err)
+		}
+	}
+}
+
 func TestFIDESearchInactiveFlag(t *testing.T) {
 	c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `[

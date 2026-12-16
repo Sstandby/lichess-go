@@ -79,11 +79,23 @@ func (m *models) parameters(b binding) (args, code, options string) {
 					typ = optional(typ)
 				}
 				fields = append(fields, field+" "+typ)
+				if b.ID == "apiUserCurrentGame" && b.accept == pgn && key == "pgnInJson" {
+					continue
+				}
 				opts = append(opts, fmt.Sprintf("%s(r.query,%q,opts.%s)", set, key, field))
 			}
 		case "header": // handled in bindings
 		default:
 			panic("unknown parameter location " + p.In)
+		}
+	}
+	// The current-game cache can ignore Accept. Use explicit defaults to
+	// give each format its own URL, reserving pgnInJson for JSON exports.
+	if b.ID == "apiUserCurrentGame" {
+		if b.accept == pgn {
+			code += "r.query.Set(\"tags\",\"true\")\n"
+		} else {
+			code += "r.query.Set(\"pgnInJson\",\"false\")\n"
 		}
 	}
 	if len(opts) > 0 {
