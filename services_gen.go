@@ -13,6 +13,7 @@ type Client struct {
 	Arena          ArenaService
 	Board          BoardService
 	Bot            BotService
+	Broadcasts     BroadcastsService
 	BulkPairings   BulkPairingsService
 	Challenges     ChallengesService
 	Explorer       ExplorerService
@@ -25,6 +26,7 @@ type Client struct {
 	Relations      RelationsService
 	Server         ServerService
 	Simuls         SimulsService
+	Studies        StudiesService
 	Swiss          SwissService
 	TV             TVService
 	Tablebase      TablebaseService
@@ -39,6 +41,7 @@ func bind(cfg *config) *Client {
 	c.Arena = ArenaService{client: c}
 	c.Board = BoardService{client: c}
 	c.Bot = BotService{client: c}
+	c.Broadcasts = BroadcastsService{client: c}
 	c.BulkPairings = BulkPairingsService{client: c}
 	c.Challenges = ChallengesService{client: c}
 	c.Explorer = ExplorerService{client: c}
@@ -51,6 +54,7 @@ func bind(cfg *config) *Client {
 	c.Relations = RelationsService{client: c}
 	c.Server = ServerService{client: c}
 	c.Simuls = SimulsService{client: c}
+	c.Studies = StudiesService{client: c}
 	c.Swiss = SwissService{client: c}
 	c.TV = TVService{client: c}
 	c.Tablebase = TablebaseService{client: c}
