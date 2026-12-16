@@ -46,17 +46,17 @@ func watch(ctx context.Context, c *lichess.Client, gameID string, out io.Writer)
 }
 
 func main() {
-	token := os.Getenv("LICHESS_TOKEN")
-	if token == "" {
-		log.Fatal("Set LICHESS_TOKEN to a bot account token")
+	cfg, err := loadConfig(".env", os.LookupEnv)
+	if err != nil {
+		log.Fatal(err)
 	}
-	c, err := lichess.NewClient(lichess.WithToken(token), lichess.WithUserAgent("lichess-go bot observer"))
+	c, err := lichess.NewClient(lichess.WithToken(cfg.token), lichess.WithUserAgent("lichess-go bot observer"))
 	if err != nil {
 		log.Fatal(err)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	if err := watch(ctx, c, os.Getenv("LICHESS_GAME_ID"), os.Stdout); err != nil && !errors.Is(err, context.Canceled) {
+	if err := watch(ctx, c, cfg.gameID, os.Stdout); err != nil && !errors.Is(err, context.Canceled) {
 		log.Fatal(err)
 	}
 }
