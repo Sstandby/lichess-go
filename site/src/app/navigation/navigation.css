@@ -1,0 +1,150 @@
+:root {
+  --rail: 264px;
+  --sidebar: #151618;
+  --selection: #1a3034;
+  --selected: #88e6eb;
+}
+:root.light-mode {
+  --sidebar: #f8fafb;
+  --selection: #dcf3f5;
+  --selected: #006575;
+}
+header {
+  display: flex;
+  align-items: center;
+  height: var(--bar);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: var(--rail);
+  padding-left: 17px;
+  height: 100%;
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+}
+.brand img { width: 147px; display: block; }
+.version {
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--raised);
+}
+.crumbs, .links { display: flex; align-items: center; font-weight: 500; font-size: 13px; }
+.crumbs { padding-left: 19px; gap: 10px; }
+.crumbs .icon { margin-right: 6px; }
+.crumbs .icon svg { width: 19px; height: 19px; }
+.crumbs span, .crumbs > svg { color: var(--muted); }
+.crumbs > svg { width: 14px; }
+.links { margin-left: auto; padding-right: 28px; gap: 24px; }
+.links .icon { margin-left: -10px; }
+.links a svg:last-child { width: 15px; }
+
+aside {
+  position: fixed;
+  inset: var(--bar) auto 0 0;
+  width: var(--rail);
+  padding: 19px 16px 0;
+  border-right: 1px solid var(--line);
+  background: var(--sidebar);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.nav-search, .manual-command {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 11px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+}
+.nav-search:focus-within { border-color: var(--accent); }
+kbd { font: 12px/18px var(--mono); min-width: 19px; text-align: center; border: 1px solid var(--control); border-radius: 4px; }
+nav { flex: 1; }
+nav h2, nav h2 button { font-size: 13px; font-weight: 600; letter-spacing: -.008em; line-height: 32px; }
+nav h2 { margin: 0 7px 6px; }
+nav h2 button { width: 100%; color: var(--text); justify-content: space-between; }
+nav h2 svg { width: 15px; color: var(--muted); }
+nav h2 button:hover svg { color: var(--text); }
+nav h2 button[aria-expanded=false] svg { transform: rotate(-90deg); }
+.nav-group + .nav-group { margin-top: 20px; }
+.branches { border-left: 1px solid var(--control); padding-left: 11px; margin-left: 8px; }
+nav a, .install {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 11px;
+  font-size: 14px;
+  border-radius: 7px;
+  font-weight: 440;
+}
+nav a + a { margin-top: 2px; }
+nav a svg, .install svg { color: var(--muted); }
+nav a:hover, .install:hover { background: var(--raised); }
+nav a:hover svg, .install:hover svg { color: var(--text); }
+nav a[aria-current] { background: var(--selection); color: var(--selected); font-weight: 550; }
+nav a[aria-current] svg { color: var(--selected); }
+nav p { overflow-wrap: anywhere; font-size: 13px; padding: 0 7px; }
+.resources { margin-top: 25px; padding-top: 17px; border-top: 1px solid var(--line); }
+.resources a { padding: 0 8px; font-size: 13px; min-height: 34px; }
+.resources a svg:last-child:not(:first-child), .install svg:last-child { width: 14px; margin-left: auto; }
+
+footer { padding-bottom: 16px; }
+.install { height: 38px; justify-content: flex-start; border: 1px solid var(--control); font-size: 13px; gap: 9px; }
+.manual-command { width: 100%; font: 12px var(--mono); }
+footer div { display: flex; justify-content: space-between; margin: 13px 4px 0; font-size: 12px; }
+footer a { color: var(--muted); }
+
+.compact { --rail: 68px; }
+.compact .identity { justify-content: center; padding-left: 0; }
+.compact .brand img { width: 28px; }
+.compact aside { padding-inline: 12px; gap: 16px; }
+.compact .branches { padding: 0; margin: 0; border: 0; }
+.compact .nav-group + .nav-group, .compact .resources { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.compact nav a, .compact .install { height: 42px; width: 100%; justify-content: center; padding: 0; }
+.compact aside svg { width: 18px; height: 18px; }
+.compact .install span, .compact .install svg:last-child { display: none; }
+
+@media (max-height: 800px), (max-width: 1000px) {
+  aside { gap: 15px; padding-top: 15px; }
+  .nav-group + .nav-group { margin-top: 13px; }
+  .resources { margin-top: 17px; padding-top: 10px; }
+}
+@media (max-width: 1000px) {
+  :root { --bar: 56px; --rail: 0px; }
+  .menu { margin-left: 15px; }
+  .identity { width: auto; padding-left: 8px; background: none; border: 0; }
+  .brand img { width: 135px; }
+  aside { display: none; }
+  aside.open { display: flex; width: min(100%, 326px); }
+  .scrim { display: block; position: fixed; inset: var(--bar) 0 0; background: #0006; z-index: 3; }
+  body:has(aside.open) { overflow: hidden; }
+  nav a, .resources a, .install, .menu, .nav-search { min-height: 44px; }
+  .nav-search kbd { display: none; }
+  nav h2 button { min-height: 40px; }
+}
+@media (max-width: 700px) {
+  .links { gap: 16px; padding-right: 12px; }
+  .links a:first-child { display: none; }
+  .menu { margin-left: 9px; }
+  .brand img { width: 125px; }
+}
