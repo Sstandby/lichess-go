@@ -1,10 +1,12 @@
 import type { ComponentType } from 'preact'
-import { Bot, ChessKnight, Globe, MessageSquare } from 'lucide-preact'
+import { Bot, ChessKnight, Globe, MessageSquare, UserRound } from 'lucide-preact'
+import wins from '../../../examples/titledwins/scan.go?raw'
 import opening from '../../../examples/opening/search.go?raw'
 import discord from '../../../examples/discord/main.go?raw'
 import bot from '../../../examples/bot/main.go?raw'
 import web from '../../../examples/web/profile.go?raw'
 import { OpeningFinder } from '../features/opening/OpeningFinder'
+import { PlayerLookup } from '../features/player/PlayerLookup'
 
 interface SourceFile {
   path: string
@@ -27,6 +29,12 @@ export const examples: Example[] = [
     description: 'Find ongoing games on Lichess TV that start with your moves.',
     keywords: 'pgn san tv games live',
     source: { path: 'examples/opening/search.go', code: opening },
+  },
+  {
+    id: 'player', name: 'Player lookup', Icon: UserRound, Content: PlayerLookup,
+    description: 'Explore ratings, results and victories against titled players on Lichess.',
+    keywords: 'user profile rating titled wins gm history',
+    source: { path: 'examples/titledwins/scan.go', code: wins },
   },
   {
     id: 'bot', name: 'Bot events', Icon: Bot,

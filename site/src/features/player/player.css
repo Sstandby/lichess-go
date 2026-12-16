@@ -1,0 +1,91 @@
+.container:has(.profile) .intro { margin-bottom: 26px; }
+.container:has(.profile) .intro p { display: none; }
+.profile {
+  --gold: #efbe69;
+  --win: #55d3b1;
+  --draw: #939cba;
+  --loss: #f08a81;
+}
+.light-mode .profile {
+  --gold: #835516;
+  --accent: #006e81;
+  --win: #087c76;
+  --draw: #9098a4;
+  --loss: #a94a42;
+}
+.player-search, .player-search label, .opponent-filters, .opponent-filters label, .player-id { display: flex; align-items: center; gap: 10px; }
+.player-search label, .opponent-filters label {
+  background: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--control);
+  color: var(--muted);
+  padding: 0 13px;
+  min-width: 0;
+}
+.player-search label { flex: 1; }
+.player-search input, .opponent-filters input {
+  flex: 1;
+  font-weight: 440;
+  outline: 0;
+  color: var(--text);
+}
+.player-search label:focus-within, .opponent-filters label:focus-within { border-color: var(--accent); }
+.profile-heading { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 16px; }
+.player-search { width: min(45%, 416px); flex-shrink: 0; gap: 8px; }
+.player-search:only-child { width: 100%; }
+.identity-loading { height: 58px; width: min(315px, 100%); border-radius: 10px; background: var(--surface); }
+.player-search .primary { height: 40px; font-size: 14px; padding: 0 16px; }
+.player-search input { height: 38px; font-size: 14px; }
+.player-id { gap: 15px; min-width: 0; }
+.player-id > div:last-child { min-width: 0; }
+.avatar {
+  flex: 0 0 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  background-color: #497a80;
+  background-image: conic-gradient(#729a9c 25%, transparent 0 50%, #729a9c 0 75%, transparent 0);
+  border-radius: 13px;
+}
+.avatar img { width: 50px; height: 50px; }
+.player-id h2 { font-size: 23px; line-height: 1.25; letter-spacing: -.035em; }
+.player-id h2 a { max-width: 100%; color: var(--text); vertical-align: top; }
+.player-id h2 a:hover { color: var(--accent); }
+.player-id p { font-size: 13px; margin-top: 3px; overflow-wrap: anywhere; }
+.player-id a svg, .rival-name svg { color: var(--muted); width: 15px; }
+.player-id a span:nth-last-child(2), .rival-name span:nth-last-child(2), .opening-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chess-title { color: var(--gold); font-size: 12px; font-weight: 680; letter-spacing: .01em; }
+.player-id .chess-title { font-size: 13px; padding: 3px 6px; border-radius: 5px; background: color-mix(in srgb, var(--gold) 13%, transparent); }
+.player-meta, .player-meta span { display: flex; align-items: center; gap: 6px; }
+.player-meta { margin-top: 5px; gap: 3px 15px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.player-meta svg { width: 14px; height: 14px; }
+.player-meta a { gap: 5px; font-weight: 540; color: var(--accent); }
+.profile-loading { margin-top: 24px; display: grid; gap: 18px; }
+.profile-loading > div { height: 114px; border-radius: 12px; background: var(--surface); }
+.profile-loading > div + div { height: 342px; }
+@media (max-width: 840px), (min-width: 1001px) and (max-width: 1130px) {
+  .player-meta { gap: 4px 10px; font-size: 12px; }
+  .player-meta svg { display: none; }
+}
+@media (max-width: 700px) {
+  .container:has(.profile) .intro { margin-bottom: 18px; }
+  .profile-heading { flex-direction: column; align-items: stretch; gap: 22px; }
+  .player-search { width: 100%; }
+  .player-search label { padding: 0 10px; gap: 6px; }
+  .player-search .primary { padding: 0 13px; height: 44px; }
+  .player-search input { height: 42px; font-size: 16px; }
+  .identity-loading { height: 49px; }
+  .player-id { gap: 11px; }
+  .player-id h2 { font-size: 20px; }
+  .avatar { flex-basis: 49px; height: 49px; }
+  .avatar img { width: 43px; height: 43px; }
+  .player-meta { gap: 2px 8px; }
+}
+@media (max-width: 380px) {
+  .player-search .primary svg { display: none; }
+  .player-meta { font-size: 11px; }
+}

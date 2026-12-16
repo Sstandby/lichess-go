@@ -41,3 +41,17 @@ test('a PGN stays local and the Go client compares unique TV games', async ({ pa
   await expect(page.getByText(/No matches in 2/)).toBeVisible()
   expect(channels.slice(4)).toEqual(['/api/tv/rapid'])
 })
+
+test('a 429 stops the search and the shared client enforces the cooldown', async ({ page }) => {
+  let requests = 0
+  await page.route('https://lichess.org/**', async route => {
+    requests++
+    await route.fulfill({ status: 429, headers: cors, body: 'Slow down' })
+  })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Search games' }).click()
+  await expect(page.getByRole('alert')).toHaveText(/rate limit/)
+  await page.getByRole('link', { name: 'Player lookup' }).click()
+  await expect(page.getByRole('alert')).toHaveText(/rate limit/)
+  expect(requests).toBe(1)
+})
