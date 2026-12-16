@@ -1,4 +1,6 @@
-![lichess-go — Go client for the Lichess API](docs/assets/banner.svg)
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="lichess-go — Go client for the Lichess API">
+</p>
 
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> ·
