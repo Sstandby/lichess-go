@@ -204,3 +204,38 @@ func TestFallbackTimeoutAndRecovery(t *testing.T) {
 		t.Fatal("negative timeout")
 	}
 }
+
+func TestRejectedUploadClosesPipe(t *testing.T) {
+	c, err := NewClient()
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader, writer := io.Pipe()
+	defer writer.Close()
+	if err := c.ExternalEngine.Submit(context.Background(), "", reader); err == nil {
+		t.Fatal("accepted invalid path")
+	}
+	if _, err := reader.Read(nil); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatal("leaked reader")
+	}
+}
+
+func TestServerCooldownIsIndependent(t *testing.T) {
+	c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/account" {
+			w.Header().Set("Retry-After", "90")
+			w.WriteHeader(429)
+			return
+		}
+		io.WriteString(w, `{"category":"draw","moves":[]}`)
+	})
+	_, err := c.Account.Me(context.Background())
+	var api *APIError
+	if !errors.As(err, &api) || api.RetryAfter != 90*time.Second {
+		t.Fatal(err)
+	}
+	data, err := c.Tablebase.Standard(context.Background(), "board", nil)
+	if err != nil || data.Category != "draw" {
+		t.Fatal("unrelated server was blocked")
+	}
+}

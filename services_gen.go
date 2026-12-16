@@ -8,23 +8,31 @@ type Client struct {
 	*settings
 	token string
 
-	Account   AccountService
-	FIDE      FIDEService
-	Messaging MessagingService
-	OAuth     OAuthService
-	Relations RelationsService
-	Server    ServerService
-	Users     UsersService
+	Account        AccountService
+	Analysis       AnalysisService
+	Explorer       ExplorerService
+	ExternalEngine ExternalEngineService
+	FIDE           FIDEService
+	Messaging      MessagingService
+	OAuth          OAuthService
+	Relations      RelationsService
+	Server         ServerService
+	Tablebase      TablebaseService
+	Users          UsersService
 }
 
 func bind(cfg *config) *Client {
 	c := &Client{settings: cfg.settings, token: cfg.token}
 	c.Account = AccountService{client: c}
+	c.Analysis = AnalysisService{client: c}
+	c.Explorer = ExplorerService{client: c}
+	c.ExternalEngine = ExternalEngineService{client: c}
 	c.FIDE = FIDEService{client: c}
 	c.Messaging = MessagingService{client: c}
 	c.OAuth = OAuthService{client: c}
 	c.Relations = RelationsService{client: c}
 	c.Server = ServerService{client: c}
+	c.Tablebase = TablebaseService{client: c}
 	c.Users = UsersService{client: c}
 	return c
 }
