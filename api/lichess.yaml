@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Source: https://lichess.org/api/openapi.yaml
+# Modified by Sstandby on 2026-12-16 to redact example tokens and quote a puzzle ID.
 openapi: 3.1.0
 info:
   version: 2.0.187
