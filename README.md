@@ -64,6 +64,11 @@ func main() {
 
 ## Examples
 
+Try the [interactive examples locally](site/README.md) to search Lichess TV
+by opening moves, look up a player, solve today's puzzle or recommend
+practice from recent games. The playground runs the Go client in your
+browser without a token.
+
 | Task | Start with | Example or guide |
 | --- | --- | --- |
 | Find ongoing games by their opening moves | [`TV.Games`](api/operations.md#tv) | [Match a sequence of SAN moves](examples/opening/search.go) |
