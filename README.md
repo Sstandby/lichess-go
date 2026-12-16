@@ -163,3 +163,5 @@ covers the package layout, API generation and optional live account test.
 The original code in lichess-go is available under the [MIT License](LICENSE).
 The bundled [Lichess OpenAPI specification](api/README.md) retains its
 [AGPL-3.0-or-later license](api/AGPL-3.0.txt).
+The examples site uses [Gioco chess pieces](site/public/pieces/gioco/README.txt)
+by sadsnake1 under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
