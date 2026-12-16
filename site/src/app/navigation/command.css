@@ -1,0 +1,57 @@
+.nav-search { width: 100%; justify-content: start; font-size: 13px; font-weight: 440; }
+.nav-search kbd { margin-left: auto; padding: 0 5px; font-size: 11px; }
+.nav-search:hover { border-color: var(--muted); }
+.compact .nav-search { justify-content: center; height: 42px; }
+.compact .nav-search span, .compact .nav-search kbd { display: none; }
+body:has(.commands[open]) { overflow: hidden; }
+.commands {
+  width: min(608px, 94vw);
+  margin: min(15dvh, 120px) auto auto;
+  border: 1px solid var(--control);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 16px 50px #0003, 0 0 0 4px color-mix(in srgb, var(--text) 9%, transparent);
+}
+.commands::backdrop { background: #0006; }
+.light-mode .commands::backdrop { background: #161c242e; }
+.command-input, .command-help, .command-help span, .commands [role=option] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.command-input {
+  margin: 9px 9px 0;
+  padding: 0 9px 0 12px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.command-input input { height: 42px; outline: none; flex: 1; color: var(--text); }
+.command-input button { width: 30px; height: 34px; }
+#command-options {
+  height: min(345px, 55dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 9px;
+  scrollbar-width: thin;
+}
+.commands strong { display: block; padding: 8px 10px 4px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.commands [role=option] { padding: 9px 11px; cursor: pointer; font-weight: 480; border-radius: 7px; }
+.commands [aria-selected=true] { background: var(--raised); }
+.commands [role=option] svg { color: var(--muted); width: 16px; }
+.commands [role=option] svg:last-child { margin-left: auto; width: 14px; }
+.commands [role=option] span, .commands small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.commands small { font: 11px var(--mono); max-width: 46%; }
+.commands [role=status] { text-align: center; margin-top: 32px; }
+.command-help { padding: 10px 16px; background: var(--surface); border-top: 1px solid var(--line); gap: 16px; }
+.command-help span { font-size: 12px; color: var(--muted); gap: 5px; }
+.command-help span:last-child { margin-left: auto; }
+.command-help kbd { display: grid; place-items: center; height: 21px; padding-inline: 3px; font-size: 11px; background: var(--bg); }
+.command-help svg { width: 13px; height: 13px; }
+@media (max-width: 700px) {
+  .commands { margin-top: 7dvh; }
+  .command-input input { font-size: 16px; }
+  .commands [role=option] { min-height: 44px; }
+  .commands small, .command-help { display: none; }
+}

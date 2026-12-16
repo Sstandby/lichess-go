@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { ArrowUpRight, Check, ChevronDown, Copy, SquareTerminal } from 'lucide-preact'
 import { examples, groupName, type Example } from '../examples'
 import { install, resources } from '../project'
+import { CommandMenu } from './CommandMenu'
 import './navigation.css'
 
 const groups = [...new Set(examples.map(groupName))]
@@ -55,6 +56,7 @@ export function Sidebar({ page, compact, open, onClose }: SidebarProps) {
   }, [open, onClose])
 
   return <aside class={open ? 'open' : ''} id="sidebar">
+    <CommandMenu onNavigate={onClose} />
     <nav aria-label="Examples">
       {groups.map(group => {
         const entries = examples.filter(entry => groupName(entry) === group)
