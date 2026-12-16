@@ -81,6 +81,28 @@ func TestClientIdentityAndFormats(t *testing.T) {
 	}
 }
 
+func TestFIDESearchInactiveFlag(t *testing.T) {
+	c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `[
+			{"id":1,"name":"Smith, A","federation":"ENG"},
+			{"id":2,"name":"Smith, B","federation":"ENG","inactive":true},
+			{"id":3,"name":"Smith, C","federation":"ENG","inactive":false}
+		]`)
+	})
+	players, err := c.FIDE.Search(context.Background(), "Smith")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(players) != 3 {
+		t.Fatalf("got %d players, want 3", len(players))
+	}
+	for i, want := range []*bool{nil, Ptr(true), Ptr(false)} {
+		if !reflect.DeepEqual(players[i].Inactive, want) {
+			t.Errorf("unexpected inactive flag for player %d", players[i].ID)
+		}
+	}
+}
+
 func TestWriteRequests(t *testing.T) {
 	c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {

@@ -1116,7 +1116,7 @@ type FIDEPlayer struct {
 	Federation string           `json:"federation"`
 	Gender     *string          `json:"gender,omitempty"`
 	ID         int64            `json:"id"`
-	Inactive   *int64           `json:"inactive,omitempty"`
+	Inactive   *bool            `json:"inactive,omitempty"`
 	Name       string           `json:"name"`
 	Photo      *FIDEPlayerPhoto `json:"photo,omitempty"`
 	Rapid      *int64           `json:"rapid,omitempty"`

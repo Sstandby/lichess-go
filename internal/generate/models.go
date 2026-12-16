@@ -150,6 +150,12 @@ func (m *models) components() {
 		if key == "MoveStreamEntry" {
 			s.OneOf[0].Properties["tournamentId"] = &schema{Type: "string"}
 		}
+		// Lichess returns a boolean for inactive. API reference 2.0.187 lists an integer.
+		if key == "FIDEPlayer" {
+			if inactive := s.Properties["inactive"]; inactive != nil && inactive.kind() == "integer" {
+				inactive.Type = "boolean"
+			}
+		}
 		typ := m.goType(s, name)
 		if typ == name {
 			continue
