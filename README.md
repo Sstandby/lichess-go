@@ -68,7 +68,7 @@ func main() {
 | --- | --- | --- |
 | Show a player's rating in Discord | [`Users.Get`](api/operations.md#users) | [Format a profile reply](examples/discord/main.go) |
 | Serve a signed-in user's profile | [`Account.Me`](api/operations.md#account) | [HTTP handler](examples/web/profile.go) |
-| Listen for challenges and moves | [`Bot.Events`](api/operations.md#bot) | [Read-only bot](examples/bot/main.go) |
+| Listen for challenges and moves | [`Bot.Events`](api/operations.md#bot) | [Run the read-only bot](docs/streaming.md#a-bots-event-loop) |
 | Export games as NDJSON or PGN | [`Games.ByUser`](api/operations.md#games) | [Stream a game archive](docs/streaming.md) |
 | Sign in with Lichess | [`OAuth.Begin`](oauth.go) | [Authorization code flow with PKCE](docs/authentication.md#browser-sign-in) |
 

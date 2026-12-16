@@ -13,6 +13,9 @@ with the permissions your application needs. Load it from a secret store or
 an environment variable. The client accepts an empty token for anonymous use,
 so check for a missing value before requesting private data.
 
+The [bot example](streaming.md#a-bots-event-loop) can read a local `.env` file.
+The SDK itself only uses the credentials you pass to it.
+
 ```go
 func account(ctx context.Context) (*lichess.UserExtended, error) {
     token := os.Getenv("LICHESS_TOKEN")

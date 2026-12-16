@@ -48,7 +48,13 @@ Cancel the request context to stop a feed that may stay open indefinitely.
 ## A bot's event loop
 
 The [bot example](../examples/bot/main.go) reads events for an existing bot.
-With `LICHESS_TOKEN` configured in your environment, run one of these commands.
+Run it from the repository root. If you already export `LICHESS_TOKEN`, you
+can skip the file setup.
+
+1. Copy [`.env.example`](../.env.example) to `.env` if the file does not exist.
+2. Set `LICHESS_TOKEN` in `.env` to a [bot account token](https://lichess.org/account/oauth/token/create?scopes%5B%5D=bot:play)
+   with the `bot:play` scope. Git ignores `.env`. Keep the template free of secrets.
+3. Choose one of the commands below.
 
 ```sh
 go run ./examples/bot
@@ -59,6 +65,11 @@ Replace `abcdefgh` with a game the account is playing. The first command opens
 the global event stream. Opening another global stream with the same token
 disconnects the previous consumer. The second follows a single game. Press
 Ctrl+C to cancel either command.
+
+The bot reads `.env` from its working directory at startup. You can also set
+`LICHESS_GAME_ID` there. Each environment variable takes precedence over its
+file value, even when empty. To switch accounts, update the token, unset any
+old `LICHESS_TOKEN` in your shell and restart the example.
 
 Switch on `event.Data` to handle each message. For example,
 `*lichess.GameStartEvent` carries the new game ID. A game stream starts with
