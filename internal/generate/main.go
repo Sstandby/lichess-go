@@ -22,6 +22,13 @@ func generate() error {
 	}
 	m := &models{d, make(map[string]string)}
 	m.components()
+	ops, err := d.operations()
+	if err != nil {
+		return err
+	}
+	if err := m.services(ops); err != nil {
+		return err
+	}
 	return writeGo("models_gen.go", m.source())
 }
 
