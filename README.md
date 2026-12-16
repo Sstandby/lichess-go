@@ -3,76 +3,105 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> ·
-  <a href="api/operations.md"><strong>API reference</strong></a> ·
-  <a href="docs/authentication.md"><strong>Authentication</strong></a> ·
-  <a href="docs/streaming.md"><strong>Streaming</strong></a> ·
-  <a href="CONTRIBUTING.md"><strong>Contributing</strong></a>
+  <a href="https://pkg.go.dev/github.com/Sstandby/lichess-go"><img src="https://pkg.go.dev/badge/github.com/Sstandby/lichess-go.svg" alt="Go Reference"></a>
+  <a href="https://github.com/Sstandby/lichess-go/actions/workflows/ci.yml"><img src="https://github.com/Sstandby/lichess-go/actions/workflows/ci.yml/badge.svg?branch=main" alt="Go tests"></a>
 </p>
 
-Look up players, export games, or follow a bot's moves as they happen.
-**lichess-go** covers all 192 operations in the [Lichess API specification](api/README.md)
-through 24 services. It runs on **Go 1.23+** and uses only the standard library at runtime.
+<p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="api/operations.md"><strong>API</strong></a> ·
+  <a href="#examples"><strong>Examples</strong></a> ·
+  <a href="#authentication"><strong>Auth</strong></a> ·
+  <a href="https://github.com/Sstandby/lichess-go/releases"><strong>Releases</strong></a>
+</p>
+
+**lichess-go** is a typed Go client for the [Lichess API](https://lichess.org/api).
+Its 24 services cover all 192 operations in [API reference 2.0.187](api/README.md),
+from player profiles and game exports to live bot moves. The SDK uses only the
+Go standard library at runtime.
 
 ## Quick start
 
-From a checkout, run a public profile lookup. You only need a username.
+Use **Go 1.23 or later**. In a new directory, run `go mod init example.com/puzzle`
+first. Inside an existing module, install the client directly.
 
 ```sh
-go run ./examples/discord thibault
+go get github.com/Sstandby/lichess-go@v0.1.0
 ```
 
-To try the SDK in another Go module, point Go at your local checkout.
-These commands assume the two directories are siblings.
-
-```sh
-go mod edit -replace=github.com/Sstandby/lichess-go=../lichess-go
-go get github.com/Sstandby/lichess-go@v0.0.0
-```
-
-Here is a complete program that prints the daily puzzle link and its rating.
+Save this as `main.go` and run `go run main.go` to print today's puzzle link and
+rating. This public endpoint works without a token.
 
 ```go
 package main
 
 import (
-    "context"
-    "fmt"
-    "log"
-    "time"
+	"context"
+	"fmt"
+	"log"
+	"time"
 
-    lichess "github.com/Sstandby/lichess-go"
+	lichess "github.com/Sstandby/lichess-go"
 )
 
 func main() {
-    client, err := lichess.NewClient(lichess.WithUserAgent("DailyPuzzleCLI"))
-    if err != nil {
-        log.Fatal(err)
-    }
+	client, err := lichess.NewClient(lichess.WithUserAgent("DailyPuzzleCLI"))
+	if err != nil {
+		log.Fatal(err)
+	}
 
-    ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-    defer cancel()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
-    daily, err := client.Puzzles.Daily(ctx)
-    if err != nil {
-        log.Fatal(err)
-    }
-    fmt.Println("https://lichess.org/training/" + daily.Puzzle.ID)
-    fmt.Println("Rating", daily.Puzzle.Rating)
+	daily, err := client.Puzzles.Daily(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("https://lichess.org/training/" + daily.Puzzle.ID)
+	fmt.Println("Rating", daily.Puzzle.Rating)
 }
 ```
 
-## Pick a service
+## Examples
 
 | Task | Start with | Example or guide |
 | --- | --- | --- |
 | Show a player's rating in Discord | [`Users.Get`](api/operations.md#users) | [Format a profile reply](examples/discord/main.go) |
 | Serve a signed-in user's profile | [`Account.Me`](api/operations.md#account) | [HTTP handler](examples/web/profile.go) |
-| Listen for challenges and moves | [`Bot.Events`](api/operations.md#bot) | [Run the read-only bot](docs/streaming.md#a-bots-event-loop) |
+| Listen for challenges and moves | [`Bot.Events`](api/operations.md#bot) · [`Bot.StreamGame`](api/operations.md#bot) | [Run the read-only bot](docs/streaming.md#a-bots-event-loop) |
 | Export games as NDJSON or PGN | [`Games.ByUser`](api/operations.md#games) | [Stream a game archive](docs/streaming.md) |
 | Sign in with Lichess | [`OAuth.Begin`](oauth.go) | [Authorization code flow with PKCE](docs/authentication.md#browser-sign-in) |
 
-The [method index](api/operations.md) links directly to each Go declaration and lists the endpoint, response format and OAuth scopes.
+The [method index](api/operations.md) lists endpoint paths, response formats
+and OAuth scopes. To try a profile lookup without cloning this repository, run
+
+```sh
+go run github.com/Sstandby/lichess-go/examples/discord@v0.1.0 thibault
+```
+
+## Authentication
+
+For a personal script, create a [Lichess token](https://lichess.org/account/oauth/token)
+with the scopes you need and set `LICHESS_TOKEN` in your environment.
+This helper uses the `os` and `errors` packages in addition to the quick start imports.
+
+```go
+func myProfile(ctx context.Context, base *lichess.Client) (*lichess.UserExtended, error) {
+	token := os.Getenv("LICHESS_TOKEN")
+	if token == "" {
+		return nil, errors.New("set LICHESS_TOKEN to read your profile")
+	}
+	client, err := base.ForToken(token)
+	if err != nil {
+		return nil, err
+	}
+	return client.Account.Me(ctx)
+}
+```
+
+For a web app, use [OAuth with PKCE](docs/authentication.md#browser-sign-in)
+and pass each user's token to `base.ForToken`. The [bot example](examples/bot)
+also reads `.env` from its working directory.
 
 ## Read games as they arrive
 
@@ -81,25 +110,27 @@ closes the connection even if you break out of the loop early.
 
 ```go
 func printGames(ctx context.Context, client *lichess.Client, username string) error {
-    games, err := client.Games.ByUser(ctx, username, &lichess.GamesByUserOptions{
-        Max:    lichess.Ptr(int64(10)),
-        Clocks: lichess.Ptr(false),
-    })
-    if err != nil {
-        return err
-    }
-    for game, err := range games.All() {
-        if err != nil {
-            return err
-        }
-        fmt.Println(game.ID, game.Status)
-    }
-    return nil
+	games, err := client.Games.ByUser(ctx, username, &lichess.GamesByUserOptions{
+		Max:    lichess.Ptr(int64(10)),
+		Clocks: lichess.Ptr(false),
+	})
+	if err != nil {
+		return err
+	}
+	for game, err := range games.All() {
+		if err != nil {
+			return err
+		}
+		fmt.Println(game.ID, game.Status)
+	}
+	return nil
 }
 ```
 
-Leave an option `nil` to use the server default. Use `lichess.Ptr(false)` or
-`lichess.Ptr(int64(0))` to send an explicit value.
+Use `lichess.Ptr(false)` or `lichess.Ptr(int64(0))` to send an explicit value
+for an optional field. For a PGN download, call `Games.ByUserPGN` and close
+the returned reader when you're done. See [streaming games and events](docs/streaming.md)
+for live feeds, cancellation and reconnecting.
 
 ## Run in a service
 
@@ -123,3 +154,9 @@ go vet ./...
 
 The default suite runs offline. The [contributor guide](CONTRIBUTING.md)
 covers the package layout, API generation and optional live account test.
+
+## License
+
+The original code in lichess-go is available under the [MIT License](LICENSE).
+The bundled [Lichess OpenAPI specification](api/README.md) retains its
+[AGPL-3.0-or-later license](api/AGPL-3.0.txt).
