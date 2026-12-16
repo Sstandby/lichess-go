@@ -10,6 +10,9 @@ type Client struct {
 
 	Account        AccountService
 	Analysis       AnalysisService
+	Board          BoardService
+	Bot            BotService
+	Challenges     ChallengesService
 	Explorer       ExplorerService
 	ExternalEngine ExternalEngineService
 	FIDE           FIDEService
@@ -28,6 +31,9 @@ func bind(cfg *config) *Client {
 	c := &Client{settings: cfg.settings, token: cfg.token}
 	c.Account = AccountService{client: c}
 	c.Analysis = AnalysisService{client: c}
+	c.Board = BoardService{client: c}
+	c.Bot = BotService{client: c}
+	c.Challenges = ChallengesService{client: c}
 	c.Explorer = ExplorerService{client: c}
 	c.ExternalEngine = ExternalEngineService{client: c}
 	c.FIDE = FIDEService{client: c}
