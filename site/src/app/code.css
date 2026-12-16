@@ -1,0 +1,20 @@
+pre { padding: 18px; background: var(--surface); border-radius: 8px; overflow: auto; }
+.source { margin-top: 18px; background: var(--surface); border-radius: 8px; }
+.source .bar { padding: 12px 15px; border-bottom: 1px solid var(--line); font-size: 13px; }
+pre, code { font: 13px/1.7 var(--mono); tab-size: 4; }
+dialog pre { max-height: 64dvh; }
+.comment { color: var(--muted); }
+.keyword { color: var(--accent); }
+.string { color: #c7d799; }
+.light-mode .string { color: #536d2c; }
+@media (max-width: 700px) {
+  .source .bar { font-size: 12px; }
+}
+.source-picker { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
+.source-picker button { padding: 7px 11px; font-size: 13px; }
+.source-picker button[aria-pressed=true] { background: var(--selection); color: var(--selected); }
+.source .bar a { min-width: 0; overflow-wrap: anywhere; }
+.source .bar button { white-space: nowrap; }
+@media (max-width: 500px) {
+  .source-picker button { flex: 1; padding: 5px; font-size: 12px; }
+}
