@@ -183,3 +183,24 @@ func TestTransportErrorHidesQuery(t *testing.T) {
 		t.Fatal("unsafe transport error")
 	}
 }
+
+func TestFallbackTimeoutAndRecovery(t *testing.T) {
+	c := testClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/account" {
+			<-r.Context().Done()
+			return
+		}
+		io.WriteString(w, `{"id":"alice"}`)
+	}, WithRequestTimeout(20*time.Millisecond))
+	if _, err := c.Account.Me(context.Background()); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("timeout: %v", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	if _, err := c.Users.Get(ctx, "alice", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewClient(WithRequestTimeout(-1)); err == nil {
+		t.Fatal("negative timeout")
+	}
+}

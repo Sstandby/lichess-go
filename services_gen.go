@@ -7,9 +7,24 @@ package lichess
 type Client struct {
 	*settings
 	token string
+
+	Account   AccountService
+	FIDE      FIDEService
+	Messaging MessagingService
+	OAuth     OAuthService
+	Relations RelationsService
+	Server    ServerService
+	Users     UsersService
 }
 
 func bind(cfg *config) *Client {
 	c := &Client{settings: cfg.settings, token: cfg.token}
+	c.Account = AccountService{client: c}
+	c.FIDE = FIDEService{client: c}
+	c.Messaging = MessagingService{client: c}
+	c.OAuth = OAuthService{client: c}
+	c.Relations = RelationsService{client: c}
+	c.Server = ServerService{client: c}
+	c.Users = UsersService{client: c}
 	return c
 }
