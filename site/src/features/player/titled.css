@@ -1,0 +1,90 @@
+.titled-heading, .titled-heading h2, .scan, .scan span, .win-count, .victory span { display: flex; align-items: center; gap: 10px; }
+.titled-heading { justify-content: space-between; flex-wrap: wrap; gap: 15px; }
+.titled-heading h2 svg { color: var(--gold); width: 20px; height: 20px; }
+.titled-heading p { margin-top: 3px; font-size: 14px; }
+.titled-heading strong { color: var(--text); font-weight: 560; }
+.scan { font-size: 13px; color: var(--muted); gap: 15px; }
+.scan svg { width: 15px; }
+.scan span { gap: 6px; }
+.titled-heading p[role=alert] { color: var(--muted); font-size: 13px; margin-top: 6px; }
+.titles-chart { margin-top: 20px; }
+.title-segments { display: flex; gap: 2px; border-radius: 4px; overflow: hidden; height: 9px; }
+.title-segments i { min-width: 1px; }
+.title-segments [data-muted=true] { opacity: .25; }
+.title-key, .title-key button { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.title-key { flex-wrap: wrap; color: var(--muted); margin-top: 8px; gap: 2px 5px; }
+.title-key > span { margin-right: 6px; }
+.title-key button { padding: 5px 8px; border-radius: 5px; }
+.title-key button[aria-pressed=true], .title-key button:hover { background: var(--raised); color: var(--text); }
+.title-key i { width: 7px; height: 7px; border-radius: 50%; }
+.title-key strong { color: var(--text); font-weight: 580; }
+.opponent-filters { margin: 16px 0 8px; border-top: 1px solid var(--line); padding-top: 18px; }
+.opponent-filters label { background: var(--bg); }
+.titled .opponent-filters input { height: 34px; }
+
+.opponent-filters label { font-size: 13px; padding: 0 10px; gap: 7px; }
+.opponent-filters svg { width: 15px; }
+.opponent-filters input, .opponent-filters select { height: 34px; }
+.opponent-filters label:last-child { position: relative; padding: 0; }
+.opponent-filters select { color: var(--soft); padding: 0 35px 0 12px; appearance: none; outline: none; }
+.opponent-filters select + svg { position: absolute; right: 10px; pointer-events: none; }
+.rival-grid { display: grid; grid-template-columns: minmax(190px, 1.7fr) 1fr 1fr 94px; gap: 20px; align-items: center; min-height: 52px; }
+.rival-head { font-size: 12px; font-weight: 500; color: var(--muted); min-height: 36px; }
+.rival-head span:last-child, .latest { text-align: right; }
+.rival { border-top: 1px solid var(--line); }
+.rival-name { min-width: 0; width: fit-content; max-width: 100%; font-weight: 520; color: var(--text); }
+.rival-name .chess-title { min-width: 32px; }
+.rival-name:hover, .victory:hover, .player-id h2 a:hover { color: var(--accent); }
+.rival-name svg { width: 13px; }
+.win-count { font-weight: 530; }
+.win-count span { min-width: 20px; }
+.win-count div { width: min(75%, 116px); background: var(--raised); height: 5px; border-radius: 4px; overflow: hidden; }
+.win-count i { display: block; height: 100%; background: var(--win); min-width: 2px; }
+.latest, .expand { font-size: 13px; color: var(--soft); }
+.expand { justify-self: end; height: 38px; gap: 6px; }
+.expand svg { width: 15px; }
+.expand[aria-expanded=true] { color: var(--accent); }
+.expand[aria-expanded=true] svg { transform: rotate(180deg); }
+.victories { border-radius: 8px; overflow: hidden; margin-bottom: 14px; background: var(--bg); }
+.victory {
+  display: grid;
+  grid-template-columns: 72px 122px minmax(0, 1fr) 108px 114px;
+  padding: 13px 16px;
+  font-size: 12px;
+  gap: 12px;
+}
+.victory + .victory { border-top: 1px solid var(--line); }
+.victory:hover { background: var(--raised); }
+.victory span { gap: 6px; }
+.victory .opening-name { display: block; }
+.victory span:last-child { justify-content: end; }
+.victory svg { width: 14px; }
+.side, .perf { text-transform: capitalize; }
+.side i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #888; }
+.side .white { background: white; }
+.side .black { background: #0e1012; }
+.more { width: 100%; font-size: 13px; padding: 12px; border-top: 1px solid var(--line); border-radius: 0; }
+.history-note { margin-top: 14px; font-size: 12px; }
+
+@media (max-width: 700px) {
+  .titled-heading h2 { font-size: 16px; gap: 7px; }
+  .title-key > span { width: 100%; }
+  .title-key button { min-height: 34px; padding: 5px 7px; }
+  .titled .opponent-filters label:first-child { padding: 0 8px; }
+  .opponent-filters label:last-child { max-width: 42%; }
+  .opponent-filters select { padding: 0 28px 0 8px; }
+  .opponent-filters label { font-size: 12px; }
+  .victory { font-size: 11px; }
+  .scan { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 7px; font-size: 12px; }
+  .scan .secondary { font-size: 12px; padding: 0 9px; }
+  .opponent-filters label:first-child { flex: 1; }
+  .opponent-filters input, .opponent-filters select { min-height: 40px; }
+  .rival-grid { grid-template-columns: minmax(0, 1fr) 39px 64px; gap: 9px; }
+  .rival-name { gap: 4px; font-size: 13px; }
+  .rival-name svg, .latest, .win-count div { display: none; }
+  .rival-name .chess-title { min-width: 30px; }
+  .victory { grid-template-columns: auto 1fr auto; padding: 12px 10px; gap: 6px; }
+  .victory .opening-name { grid-column: 1/-1; grid-row: 2; }
+  .victory span:nth-child(4) { grid-column: 1/-1; grid-row: 3; }
+  .victory span:nth-child(5) { grid-column: 3; grid-row: 1; }
+}
