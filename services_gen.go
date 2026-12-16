@@ -10,8 +10,10 @@ type Client struct {
 
 	Account        AccountService
 	Analysis       AnalysisService
+	Arena          ArenaService
 	Board          BoardService
 	Bot            BotService
+	BulkPairings   BulkPairingsService
 	Challenges     ChallengesService
 	Explorer       ExplorerService
 	ExternalEngine ExternalEngineService
@@ -22,8 +24,11 @@ type Client struct {
 	Puzzles        PuzzlesService
 	Relations      RelationsService
 	Server         ServerService
+	Simuls         SimulsService
+	Swiss          SwissService
 	TV             TVService
 	Tablebase      TablebaseService
+	Teams          TeamsService
 	Users          UsersService
 }
 
@@ -31,8 +36,10 @@ func bind(cfg *config) *Client {
 	c := &Client{settings: cfg.settings, token: cfg.token}
 	c.Account = AccountService{client: c}
 	c.Analysis = AnalysisService{client: c}
+	c.Arena = ArenaService{client: c}
 	c.Board = BoardService{client: c}
 	c.Bot = BotService{client: c}
+	c.BulkPairings = BulkPairingsService{client: c}
 	c.Challenges = ChallengesService{client: c}
 	c.Explorer = ExplorerService{client: c}
 	c.ExternalEngine = ExternalEngineService{client: c}
@@ -43,8 +50,11 @@ func bind(cfg *config) *Client {
 	c.Puzzles = PuzzlesService{client: c}
 	c.Relations = RelationsService{client: c}
 	c.Server = ServerService{client: c}
+	c.Simuls = SimulsService{client: c}
+	c.Swiss = SwissService{client: c}
 	c.TV = TVService{client: c}
 	c.Tablebase = TablebaseService{client: c}
+	c.Teams = TeamsService{client: c}
 	c.Users = UsersService{client: c}
 	return c
 }
