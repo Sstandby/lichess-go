@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 324" width="1200" height="324" role="img" aria-labelledby="title desc">
+  <title id="title">lichess-go</title>
+  <desc id="desc">Go client for the Lichess API. A white knight stands on a teal board.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2=".3">
+      <stop stop-color="#091e2d"/>
+      <stop offset=".56" stop-color="#0c2838"/>
+      <stop offset="1" stop-color="#104353"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop offset=".51" stop-color="white" stop-opacity="0"/>
+      <stop offset=".91" stop-color="white"/>
+    </linearGradient>
+    <mask id="right">
+      <rect width="1200" height="324" fill="url(#fade)"/>
+    </mask>
+    <pattern id="board" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="matrix(100 42 -100 42 938 195)">
+      <path fill="#206071" d="M0 0h1v1H0zM1 1h1v1H1z"/>
+      <path fill="#123d50" d="M1 0h1v1H1zM0 1h1v1H0z"/>
+    </pattern>
+    <linearGradient id="marble" x2="0" y2="1">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".78" stop-color="#dff8f6"/>
+      <stop offset="1" stop-color="#abdfe1"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#fbffff"/>
+      <stop offset=".52" stop-color="#caeeee"/>
+      <stop offset="1" stop-color="#7cc3ce"/>
+    </linearGradient>
+    <path id="s" d="M0 58q11 9 30 9c17 0 26-7 26-19 0-11-8-15-24-19-10-2-13-4-13-8 0-3 3-6 10-6s13 2 19 6l7-13Q44 0 29 0C12 0 1 8 1 21c0 12 8 17 24 20 10 3 13 5 13 8s-4 5-10 5q-12 0-21-8z"/>
+  </defs>
+
+  <rect width="1200" height="324" rx="22" fill="url(#sky)"/>
+  <g mask="url(#right)">
+    <rect width="1200" height="324" rx="22" fill="url(#board)"/>
+    <path fill="#27a3b5" d="M938 195l100 42-100 42-100-42z"/>
+    <path fill="#43dce9" opacity=".4" d="M1038 69l100 42-100 42-100-42z"/>
+  </g>
+
+  <!-- The highlighted squares are a knight's move apart. -->
+  <path d="M1038 111l100 42-200 84" stroke="#ffb65e" stroke-width="5" stroke-dasharray="3 11" fill="none" stroke-linecap="round"/>
+  <ellipse cx="1038" cy="111" rx="17" ry="8" fill="#ffb65e"/>
+  <ellipse cx="1038" cy="111" rx="9" ry="4" fill="#175562"/>
+  <path fill="#081e30" opacity=".55" d="M882 249l149 60 126-51-144-48z"/>
+
+  <!-- Carved knight and plinth -->
+  <g transform="translate(938 237)">
+    <ellipse cx="6" cy="3" rx="87" ry="28" fill="#092c40"/>
+    <path fill="url(#rim)" d="M-76-12h152V0c0 14-34 24-76 24S-76 14-76 0z"/>
+    <ellipse cy="-12" rx="76" ry="23" fill="#efffff"/>
+    <path fill="#498795" d="M-64-21H64v7C64 8-64 8-64-14z"/>
+    <path fill="url(#rim)" d="M-63-20q5-12 14-16l99-3q10 9 14 19C60-1-61-2-63-20"/>
+    <path fill="#5fa2b0" d="M-48-37c5-24 34-39 48-64l-30 11-26 9-16-9-7-15 38-54q-2-15 13-24l-2-23 21 15 10-19 9 24c44 9 78 61 75 145l-17-9 4 17-24-4c-7 14-76 16-96 0"/>
+    <path fill="#85c6d0" d="M-12-183l4-8 9-19 11 24c35 7 63 45 70 106l-17-14 14 36-25-13-12-47-18-37z"/>
+    <path fill="url(#marble)" d="M-49-34c4-25 20-36 39-53 12-11 18-24 18-41-7 16-17 21-32 23l-17 4-15 18-17-5-9-17 39-55q-1-13 14-22l-2-24 20 14c43 6 70 45 70 96l-2 61c-21 13-84 13-106 1"/>
+    <path fill="#fff" d="M-82-105l39-55q-1-13 14-22l-2-24 20 14q44 6 60 54l-40-27-28-8-13 10-43 56z"/>
+    <path fill="#9dd9de" d="M-28-198l3 19 13-9zM-72-87l16 4 15-18 17-4q23-3 32-23c-19 11-37 11-51 15l-16 17z"/>
+    <path fill="#246075" d="M-43-146l21-8-4 10-13 3zM-73-105l8-3-3 7z"/>
+    <path fill="#95d4db" d="M-18-35c20-19 47-39 46-91 18 26 15 63 6 93-15 5-34 4-52-2z"/>
+    <path fill="#408898" d="M-47-34c4-23 21-37 34-49q16-13 20-34-1 29-19 47z"/>
+  </g>
+
+  <!-- Hand-lettered wordmark -->
+  <g transform="translate(74 81) scale(1.065)" fill="#f7fffe">
+    <path d="M0 0h19v93H0zM34 28h19v65H34z"/>
+    <circle cx="43.5" cy="9" r="10.5"/>
+    <path d="M124 39l-13 11q-5-7-13-7c-21 0-21 35 0 35q9 0 14-7l13 10q-10 14-28 14c-44 0-44-69 0-69q18 0 27 13"/>
+    <path d="M135 0h19v36q7-10 20-10c15 0 23 10 23 25v42h-19V56q0-13-11-13-13 0-13 14v36h-19z"/>
+    <path fill-rule="evenodd" d="M271 66h-45q2 14 18 14 9 0 16-7l10 11q-10 11-27 11c-48 0-47-69-2-69 21 0 33 16 30 40M226 54h28q-2-13-14-13t-14 13"/>
+    <use xlink:href="#s" x="281" y="27"/>
+    <use xlink:href="#s" x="345" y="27"/>
+    <g fill="#48d8e9">
+      <path d="M414 49h36v16h-36z"/>
+      <path fill-rule="evenodd" d="M510 28h19v57c0 36-41 45-66 27l7-14c18 12 40 9 40-10v-5q-9 9-20 9c-42 0-42-66 0-66q12 0 20 10zM495 43c-23 0-23 33 0 33 22 0 22-33 0-33"/>
+      <path fill-rule="evenodd" d="M576 26c48 0 48 69 0 69s-48-69 0-69m0 17c-22 0-22 35 0 35s22-35 0-35"/>
+    </g>
+  </g>
+  <text x="77" y="247" fill="#c4e2e6" font-family="Arial, sans-serif" font-size="34" letter-spacing=".4">Go client for the Lichess API</text>
+</svg>
