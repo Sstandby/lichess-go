@@ -13,10 +13,13 @@ type Client struct {
 	Explorer       ExplorerService
 	ExternalEngine ExternalEngineService
 	FIDE           FIDEService
+	Games          GamesService
 	Messaging      MessagingService
 	OAuth          OAuthService
+	Puzzles        PuzzlesService
 	Relations      RelationsService
 	Server         ServerService
+	TV             TVService
 	Tablebase      TablebaseService
 	Users          UsersService
 }
@@ -28,10 +31,13 @@ func bind(cfg *config) *Client {
 	c.Explorer = ExplorerService{client: c}
 	c.ExternalEngine = ExternalEngineService{client: c}
 	c.FIDE = FIDEService{client: c}
+	c.Games = GamesService{client: c}
 	c.Messaging = MessagingService{client: c}
 	c.OAuth = OAuthService{client: c}
+	c.Puzzles = PuzzlesService{client: c}
 	c.Relations = RelationsService{client: c}
 	c.Server = ServerService{client: c}
+	c.TV = TVService{client: c}
 	c.Tablebase = TablebaseService{client: c}
 	c.Users = UsersService{client: c}
 	return c
