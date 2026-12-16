@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { ArrowUpRight, AtSign, CalendarDays, Clock3, Gamepad2, Search } from 'lucide-preact'
+import { ArrowUpRight, AtSign, CalendarDays, Clock3, Gamepad2, Puzzle, Search } from 'lucide-preact'
 import { examplePlayer, getPlayer, getRatingHistory, type Player, type RatingHistory } from './api'
 import { username } from '../../lichess/username'
 import { number } from './history'
@@ -31,6 +31,7 @@ function Identity({ player }: { player: Player }) {
         {since && <span><CalendarDays />Joined {since}</span>}
         {player.count && <span><Gamepad2 />{number(player.count.all)} games</span>}
         {hours > 0 && <span><Clock3 />{number(hours)}h played</span>}
+        <a href={`#puzzle?player=${encodeURIComponent(player.username || player.id)}`}><Puzzle />Practice</a>
       </div>
     </div>
   </div>

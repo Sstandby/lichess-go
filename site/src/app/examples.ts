@@ -1,12 +1,18 @@
 import type { ComponentType } from 'preact'
-import { Bot, ChessKnight, Globe, MessageSquare, UserRound } from 'lucide-preact'
+import { Bot, ChessKnight, Globe, MessageSquare, Puzzle, UserRound } from 'lucide-preact'
 import wins from '../../../examples/titledwins/scan.go?raw'
 import opening from '../../../examples/opening/search.go?raw'
 import discord from '../../../examples/discord/main.go?raw'
 import bot from '../../../examples/bot/main.go?raw'
 import web from '../../../examples/web/profile.go?raw'
+import review from '../../../examples/practice/review.go?raw'
+import signals from '../../../examples/practice/signals.go?raw'
+import readme from '../../../README.md?raw'
 import { OpeningFinder } from '../features/opening/OpeningFinder'
+import { DailyPuzzle } from '../features/puzzle/DailyPuzzle'
 import { PlayerLookup } from '../features/player/PlayerLookup'
+
+const puzzle = readme.match(/^```go\r?\n([\s\S]*?)^```/m)?.[1] ?? ''
 
 interface SourceFile {
   path: string
@@ -35,6 +41,18 @@ export const examples: Example[] = [
     description: 'Explore ratings, results and victories against titled players on Lichess.',
     keywords: 'user profile rating titled wins gm history',
     source: { path: 'examples/titledwins/scan.go', code: wins },
+  },
+  {
+    id: 'puzzle', name: 'Daily puzzle', Icon: Puzzle, Content: DailyPuzzle,
+    description: 'Solve today’s puzzle or find one based on a player’s recent games.',
+    keywords: 'training tactics recommendations practice mistakes',
+    source: {
+      label: 'Daily puzzle', path: 'README.md', code: puzzle,
+      related: [
+        { label: 'Game review', path: 'examples/practice/review.go', code: review },
+        { label: 'Theme selection', path: 'examples/practice/signals.go', code: signals },
+      ],
+    },
   },
   {
     id: 'bot', name: 'Bot events', Icon: Bot,

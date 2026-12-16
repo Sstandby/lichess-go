@@ -1,0 +1,148 @@
+.container:has(.training) .intro { margin-bottom: 23px; }
+.training {
+  --training-gap: clamp(24px, 4vw, 64px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(340px, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "board setup" "board info";
+  gap: 16px var(--training-gap);
+  align-items: start;
+}
+.light-mode .training { --accent: #006e81; }
+.training h3 { margin: 0; font-size: 14px; font-weight: 560; }
+.training button:active:not(:disabled) { transform: translateY(1px); }
+.training a:hover { color: var(--accent); }
+.puzzle-board, .practice-empty { grid-area: board; min-width: 0; }
+.puzzle-board .board-title { height: 40px; margin-bottom: 13px; }
+.puzzle-board .board-title strong { font-weight: 540; }
+.puzzle-board .playback { margin: 9px 0; }
+.puzzle-board .playback > span { font-size: 12px; }
+.puzzle-setup { grid-area: setup; min-width: 0; }
+.practice-mode { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+.practice-mode button { height: 36px; flex: 1; color: var(--muted); font-size: 14px; }
+.practice-mode button[aria-pressed=true] { color: var(--accent); background: var(--selection); }
+.puzzle-info, .practice-report {
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: clamp(18px, 2vw, 26px);
+  min-width: 0;
+}
+.puzzle-info { grid-area: info; }
+.turn, .source-player, .puzzle-stats span, .share-puzzle, .training-actions, .training-actions > span, .training-tools,
+.practice-name, .evidence-summary button, .evidence a span:last-child { display: flex; align-items: center; gap: 8px; }
+.turn { gap: 15px; }
+.turn img { width: 55px; height: 55px; padding: 3px; border-radius: 11px; background: #8cb6ae; }
+.turn h2 { font-size: clamp(20px, 1.8vw, 24px); line-height: 1.25; letter-spacing: -.035em; font-weight: 600; }
+.turn p { margin-top: 4px; font-size: 14px; }
+.puzzle-stats { display: flex; margin-top: 24px; }
+.puzzle-stats > div { flex: 1; }
+.puzzle-stats > div + div { border-left: 1px solid var(--control); padding-left: 22px; }
+.puzzle-stats span { gap: 6px; color: var(--muted); font-size: 13px; }
+.puzzle-stats svg { width: 16px; }
+.puzzle-stats strong { display: block; margin-top: 3px; font-size: 23px; letter-spacing: -.03em; font-weight: 570; }
+.puzzle-source, .share-puzzle, .puzzle-themes, .evidence { border-top: 1px solid var(--control); padding-top: 18px; margin-top: 20px; }
+.puzzle-source .bar { margin-bottom: 14px; }
+.puzzle-source a, .puzzle-themes, .evidence { font-size: 13px; color: var(--muted); }
+.puzzle-source svg, .evidence svg { width: 14px; }
+.source-player { font-size: 14px; font-weight: 510; gap: 9px; margin-top: 11px; }
+.source-player b { color: var(--gold, #edb75a); font-weight: 600; }
+.light-mode .source-player b { color: #885913; }
+.source-player i { border-radius: 50%; width: 13px; height: 13px; border: 1px solid #8d9299; }
+.source-player .white { background: white; }
+.source-player .black { background: #111214; }
+.source-player span:last-child { font-weight: 430; color: var(--soft); margin-left: auto; }
+.training summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--soft); font-weight: 510; }
+.training summary::-webkit-details-marker { display: none; }
+.training summary:hover { color: var(--text); }
+.training details[open] summary svg { transform: rotate(180deg); }
+.puzzle-themes > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.puzzle-themes span { font-size: 12px; padding: 3px 7px; background: var(--raised); color: var(--soft); border-radius: 5px; }
+.puzzle-themes span::first-letter { text-transform: uppercase; }
+.share-puzzle { justify-content: space-between; font-size: 13px; font-weight: 520; }
+.share-puzzle a { color: var(--accent); }
+.share-puzzle input { width: 42%; border: 1px solid var(--control); padding: 6px; }
+.share-puzzle svg, .training-actions svg { width: 16px; }
+.training-actions { border-top: 1px solid var(--line); padding-top: 14px; justify-content: space-between; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.training-actions > span { min-height: 34px; }
+.training-actions .solved { color: var(--accent); }
+.training-tools { gap: 15px; }
+.solution-line, .promotion { display: flex; gap: 6px; flex-wrap: wrap; }
+.solution-line { margin-top: 12px; }
+.solution-line button, .promotion button { font: 12px var(--mono); padding: 9px 10px; background: var(--surface); }
+.solution-line button[aria-current] { color: var(--accent); background: var(--selection); }
+.practice-empty {
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 300px;
+  padding: 24px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.practice-empty > div:first-child { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 8px; background: var(--selection); border-radius: 16px; color: var(--accent); }
+.practice-empty svg { width: 32px; height: 32px; }
+.practice-empty p { max-width: 38ch; }
+.practice-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 16px; }
+.practice-name, .practice-count { position: relative; min-width: 0; background: var(--surface); color: var(--muted); border: 1px solid var(--control); border-radius: 8px; font-size: 14px; font-weight: 440; }
+.practice-name { padding-inline: 12px; }
+.practice-count svg { position: absolute; right: 10px; top: calc(50% - 8px); pointer-events: none; }
+.practice-form input, .practice-form select { width: 100%; height: 42px; outline: 0; color: var(--text); }
+.practice-form select { padding: 0 34px 0 12px; appearance: none; }
+.practice-form label:focus-within { border-color: var(--accent); }
+.practice-form button { grid-column: 1/-1; height: 43px; }
+.practice-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.practice-error p { margin: 0; font-size: 13px; }
+.practice-report { margin-top: 16px; padding-block: 18px; }
+.practice-report h2 { font-size: 17px; white-space: nowrap; }
+.practice-report .bar > span, .practice-report p { color: var(--muted); font-size: 13px; }
+.practice-report .bar > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.practice-report p { margin-top: 5px; }
+.practice-bars { margin: 14px 0 10px; }
+.practice-bars button {
+  display: grid;
+  grid-template-columns: 106px 1fr 22px;
+  text-align: left;
+  gap: 8px;
+  width: 100%;
+  font-size: 13px;
+  padding-block: 7px;
+}
+.practice-bars button[aria-pressed=true] { color: var(--accent); }
+.practice-bars button > span { display: block; height: 7px; border-radius: 3px; background: var(--raised); }
+.practice-bars i { display: block; height: 100%; border-radius: 3px; background: currentColor; }
+.practice-bars strong { text-align: right; }
+.evidence-summary button { color: var(--accent); font-size: 12px; gap: 5px; min-height: 32px; }
+.evidence-summary button svg { width: 14px; }
+.practice-report .evidence-summary { flex-wrap: wrap; gap: 4px; }
+.evidence { padding-top: 13px; margin-top: 12px; }
+.evidence p { margin-block: 12px; font-size: 12px; }
+.evidence > div { max-height: 210px; overflow-y: auto; }
+.evidence a { display: flex; justify-content: space-between; padding-block: 8px; font-size: 12px; }
+.evidence a + a { border-top: 1px solid var(--line); }
+@media (max-width: 1180px) {
+  .training { --training-gap: 23px; grid-template-columns: minmax(0, 1.16fr) minmax(305px, 1fr); }
+  .training-actions { gap: 6px; }
+  .practice-count { font-size: 13px; }
+}
+@media (max-width: 730px), (min-width: 1001px) and (max-width: 1020px) {
+  .training { grid-template-columns: minmax(0, 1fr); grid-template-areas: "setup" "board" "info"; gap: 14px; max-width: 490px; margin-inline: auto; }
+  .training-actions { padding-top: 9px; }
+  .puzzle-board .board-title { margin-bottom: 8px; }
+  .practice-form input { font-size: 16px; }
+  .practice-name { padding-inline: 9px; }
+  .practice-name, .practice-count { font-size: 13px; }
+  .practice-mode button { height: 39px; }
+  .training-actions > span { min-height: 25px; }
+  .practice-empty { aspect-ratio: auto; min-height: 225px; }
+}
+@media (max-width: 390px) {
+  .practice-count select { padding: 0 28px 0 9px; }
+  .share-puzzle .secondary { padding-inline: 8px; }
+  .training-tools { width: 100%; justify-content: space-between; }
+}
