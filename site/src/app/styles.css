@@ -1,0 +1,99 @@
+@font-face {
+  font-family: Geist;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --bg: #101112;
+  --surface: #191a1c;
+  --raised: #282a2d;
+  --line: #292b2e;
+  --control: #36393d;
+  --text: #f4f5f6;
+  --soft: #c5c8cc;
+  --muted: #9c9fa6;
+  --accent: #62d4dd;
+  --danger: #ff998e;
+  --mono: 'JetBrains Mono', monospace;
+  --bar: 64px;
+  --pad: clamp(28px, 4vw, 64px);
+  font: 14px/1.55 Geist, sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  color: var(--text);
+}
+:root.light-mode {
+  color-scheme: light;
+  --bg: #fff;
+  --surface: #f7f8f9;
+  --raised: #e6e9eb;
+  --line: #e6e8ea;
+  --control: #d6dadd;
+  --text: #1a2026;
+  --soft: #39434d;
+  --muted: #57636e;
+  --accent: #008297;
+  --danger: #aa2f2b;
+}
+* { box-sizing: border-box; }
+body, h1, h2, p, fieldset, pre { margin: 0; }
+button, input, select, textarea, fieldset, legend { padding: 0; background: transparent; color: inherit; font: inherit; border: 0; min-width: 0; }
+button, a, select { cursor: pointer; color: var(--soft); transition: color .14s, background .14s; }
+button, a, .bar { display: inline-flex; align-items: center; gap: 8px; }
+a { text-decoration: none; }
+a:hover, button:hover:not(:disabled) { color: var(--text); }
+button:disabled { opacity: .42; cursor: default; }
+button, .secondary, .icon { justify-content: center; border-radius: 7px; font-weight: 500; }
+svg { width: 17px; height: 17px; flex-shrink: 0; stroke-width: 1.75; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.icon { width: 34px; height: 34px; }
+.icon:hover:not(:disabled), .secondary:hover { background: var(--surface); }
+.secondary { height: 37px; padding: 0 14px; border: 1px solid var(--control); font-size: 13px; }
+.primary { color: #05272c; background: #62d4dd; padding: 0 20px; height: 44px; font-weight: 630; white-space: nowrap; }
+.primary:hover:not(:disabled) { background: #8de3eb; color: #05272c; }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+p, small { color: var(--muted); }
+main { margin-left: var(--rail); padding: 40px var(--pad) 64px; }
+.container { max-width: 1040px; margin-inline: auto; }
+.intro { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 35px; column-gap: 10px; }
+h1 { font-size: 32px; font-weight: 625; line-height: 1.22; letter-spacing: -.045em; }
+h2 { font-size: 18px; font-weight: 570; letter-spacing: -.02em; }
+.intro p { grid-column: 1/-1; margin-top: 8px; font-size: 15px; color: var(--soft); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 40%; gap: clamp(32px, 5vw, 78px); align-items: start; }
+.bar { display: flex; justify-content: space-between; }
+label, legend { font-size: 15px; font-weight: 550; }
+[role=alert] { color: var(--danger); margin-top: 12px; }
+.message { margin-top: 14px; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.detail { max-width: 760px; }
+.detail > p { margin-bottom: 20px; font-size: 15px; }
+dialog { background: var(--bg); color: var(--text); padding: 0; border: 1px solid var(--control); border-radius: 12px; width: min(820px, 94vw); }
+dialog section { padding: 20px; }
+dialog::backdrop { background: #000a; }
+@media (max-width: 1180px) {
+  .workspace { gap: 32px; }
+}
+@media (max-width: 700px) {
+  :root { --pad: 18px; }
+  main { padding-top: 26px; }
+  .intro { margin-bottom: 22px; }
+  .intro p { font-size: 14px; }
+  h1 { font-size: clamp(21px, 6.1vw, 26px); }
+  .intro .secondary { font-size: 12px; padding: 0 9px; gap: 5px; }
+  .workspace { grid-template-columns: minmax(0,1fr); gap: 26px; }
+  .container { max-width: 480px; }
+  dialog section { padding: 12px; }
+}
+@media (max-width: 375px) {
+  .intro .secondary svg { display: none; }
+}

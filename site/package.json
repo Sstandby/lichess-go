@@ -6,8 +6,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc --noEmit && node build-go.mjs",
-    "test": "node --test \"src/**/*.test.ts\""
+    "dev": "node build-go.mjs && vite",
+    "build": "tsc --noEmit && node build-go.mjs && vite build --base=./",
+    "preview": "vite preview",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",
