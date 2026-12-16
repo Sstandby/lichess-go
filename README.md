@@ -67,6 +67,7 @@ func main() {
 | Task | Start with | Example or guide |
 | --- | --- | --- |
 | Find ongoing games by their opening moves | [`TV.Games`](api/operations.md#tv) | [Match a sequence of SAN moves](examples/opening/search.go) |
+| Find wins against titled players | [`Games.ByUser`](api/operations.md#games) | [Scan and resume a game archive](examples/titledwins/scan.go) |
 | Show a player's rating in Discord | [`Users.Get`](api/operations.md#users) | [Format a profile reply](examples/discord/main.go) |
 | Serve a signed-in user's profile | [`Account.Me`](api/operations.md#account) | [HTTP handler](examples/web/profile.go) |
 | Listen for challenges and moves | [`Bot.Events`](api/operations.md#bot) · [`Bot.StreamGame`](api/operations.md#bot) | [Run the read-only bot](docs/streaming.md#a-bots-event-loop) |
