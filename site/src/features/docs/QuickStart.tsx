@@ -6,7 +6,7 @@ import { install } from '../../app/project'
 import { getPuzzle, type Puzzle } from '../puzzle/api'
 import { guides } from './catalog'
 import { Document } from './Document'
-import knight from './quick-start-knight.webp'
+import { Knight } from './Knight'
 import './quick-start.css'
 
 const steps = [
@@ -95,7 +95,7 @@ export function QuickStart({ section }: { section: string }) {
         <p>Fetch today’s Lichess puzzle with Go. You’ll need <a class="guide-link" href="https://go.dev/doc/install"
           target="_blank" rel="noreferrer">Go 1.23 or later</a>. No API token required.</p>
       </div>
-      <img class="start-art" src={knight} width="960" height="562" alt="" />
+      <Knight />
     </div>
     <div class="steps">
       {steps.map(({ id, name }, index) => <section key={id}>
