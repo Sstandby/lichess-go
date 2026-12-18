@@ -1,3 +1,4 @@
+import { guides, type GuidePage } from '../features/docs/catalog'
 import { Braces } from 'lucide-preact'
 import { examples, type Example } from './examples'
 
@@ -6,8 +7,8 @@ export const reference = {
   keywords: 'endpoints services operations scopes methods',
 } as const
 
-export type Page = Example | typeof reference
-export const pages: Page[] = [...examples, reference]
+export type Page = Example | GuidePage | typeof reference
+export const pages: Page[] = [...examples, ...guides, reference]
 
 export function groupName(page: Page) {
   if ('group' in page) return page.group

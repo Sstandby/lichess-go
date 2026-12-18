@@ -1,4 +1,4 @@
-import { BookOpen, Boxes } from 'lucide-preact'
+import { Boxes } from 'lucide-preact'
 
 export const repo = 'https://github.com/Sstandby/lichess-go'
 export const version = 'v0.1.0'
@@ -6,5 +6,4 @@ export const install = `go get github.com/Sstandby/lichess-go@${version}`
 
 export const resources = [
   { name: 'Go package', href: 'https://pkg.go.dev/github.com/Sstandby/lichess-go', Icon: Boxes },
-  { name: 'Guides', href: `${repo}/tree/main/docs`, Icon: BookOpen },
 ]

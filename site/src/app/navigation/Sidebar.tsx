@@ -5,7 +5,8 @@ import { install, resources } from '../project'
 import { CommandMenu } from './CommandMenu'
 import './navigation.css'
 
-const groups = [...new Set(pages.map(groupName))]
+const docs = ['Documentation', 'Guides', 'Go examples', 'Project']
+const playground = ['Playground', 'Go examples', 'Documentation']
 
 function InstallCommand() {
   const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle')
@@ -41,6 +42,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ page, compact, open, onClose }: SidebarProps) {
+  const groups = 'group' in page ? docs : playground
   const [folded, setFolded] = useState<string[]>([])
   useEffect(() => {
     setFolded(previous => previous.filter(group => group !== groupName(page)))

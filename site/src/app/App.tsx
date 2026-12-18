@@ -1,12 +1,14 @@
+import { lazy, Suspense } from 'preact/compat'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { ArrowUpRight, BookOpen, ChevronRight, CodeXml, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 'lucide-preact'
+import { ArrowUpRight, BookOpen, ChessKnight, ChevronRight, CodeXml, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 'lucide-preact'
 import banner from '../../../docs/assets/banner.svg?url'
-import { currentRoute, groupName } from './pages'
+import { currentRoute, groupName, type Page } from './pages'
 import { Reference } from '../features/reference/Reference'
 import { ExampleCode } from './ExampleCode'
 import { Sidebar } from './navigation/Sidebar'
 import { repo, version } from './project'
 
+const Guide = lazy(() => import('../features/docs/Guide'))
 const narrow = matchMedia('(max-width: 1000px)')
 
 export function App() {
@@ -20,10 +22,11 @@ export function App() {
 
   useEffect(() => {
     function navigate() {
-      setRoute(currentRoute())
+      const route = currentRoute()
+      setRoute(route)
       setMenu(false)
       dialog.current?.close()
-      window.scrollTo(0, 0)
+      if (!('group' in route.page) || route.page.id === 'api') window.scrollTo(0, 0)
     }
     function resize() {
       setMobile(narrow.matches)
@@ -66,7 +69,7 @@ export function App() {
         <span>{groupName(page)}</span><ChevronRight />{page.name}
       </div>}
       <div class="links">
-        <a href={`${repo}#readme`} target="_blank" rel="noreferrer"><BookOpen />Docs</a>
+        {'group' in page ? <a href="#opening"><ChessKnight />Playground</a> : <a href="#docs"><BookOpen />Docs</a>}
         <a href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
         <button class="icon" aria-label={light ? 'Use dark theme' : 'Use light theme'} onClick={() => setLight(!light)}>
           {light ? <Moon /> : <Sun />}
@@ -77,18 +80,7 @@ export function App() {
     <Sidebar compact={compact} page={page} open={menu} onClose={() => setMenu(false)} />
     <main inert={menu}>
       <div class="container">
-        {'group' in page ? <Reference section={section} /> : <>
-          <div class="intro">
-            <h1>{page.name}</h1>
-            {'Content' in page && <button class="secondary" onClick={() => dialog.current?.showModal()}><CodeXml />View Go code</button>}
-            <p>{page.description}</p>
-          </div>
-          {'Content' in page ? <page.Content /> : <section class="detail">
-            <p>{page.guide.text}</p>
-            <pre>{page.guide.command}</pre>
-            <ExampleCode key={page.id} source={page.source} />
-          </section>}
-        </>}
+        <PageView page={page} section={section} showCode={() => dialog.current?.showModal()} />
       </div>
     </main>
     <dialog ref={dialog} aria-label="Go example" onClick={event => { if (event.target === dialog.current) dialog.current?.close() }}>
@@ -98,4 +90,26 @@ export function App() {
       </section>
     </dialog>
   </div>
+}
+
+function PageView({ page, section, showCode }: { page: Page, section: string, showCode: () => void }) {
+  if ('group' in page) {
+    if (page.id === 'api') return <Reference section={section} />
+    return <Suspense fallback={<p role="status">Loading documentation…</p>}>
+      <Guide key={page.id} page={page} section={section} />
+    </Suspense>
+  }
+
+  return <>
+    <div class="intro">
+      <h1>{page.name}</h1>
+      {'Content' in page && <button class="secondary" onClick={showCode}><CodeXml />View Go code</button>}
+      <p>{page.description}</p>
+    </div>
+    {'Content' in page ? <page.Content /> : <section class="detail">
+      <p>{page.guide.text}</p>
+      <pre>{page.guide.command}</pre>
+      <ExampleCode key={page.id} source={page.source} />
+    </section>}
+  </>
 }

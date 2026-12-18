@@ -70,13 +70,13 @@ export function CommandMenu({ onNavigate }: { onNavigate: () => void }) {
     <button class="nav-search" aria-label="Search examples" aria-haspopup="dialog" onClick={open}>
       <Search /><span>Search…</span><kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
     </button>
-    {createPortal(<dialog ref={dialog} class="commands" aria-label="Search examples and Go methods"
+    {createPortal(<dialog ref={dialog} class="commands" aria-label="Search examples, documentation and Go methods"
       onClick={e => { if (e.target === dialog.current) dialog.current?.close() }}>
       <div class="command-body">
         <div class="command-input">
           <Search />
           <input ref={input} role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="command-options"
-            aria-label="Search examples and Go methods" placeholder="Search examples, Go methods, or endpoints…"
+            aria-label="Search examples, documentation and Go methods" placeholder="Search docs, examples, methods, or endpoints…"
             aria-activedescendant={selected ? `command-${active}` : undefined} value={query} spellcheck={false}
             onInput={e => {
               setQuery(e.currentTarget.value)

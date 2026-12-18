@@ -1,0 +1,34 @@
+import { test, expect } from '@playwright/test'
+
+test('guides, section links and API methods open in the same tab', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Docs', exact: true }).click()
+  await expect(page.locator('h1')).toHaveText('Quick start')
+  await page.getByRole('link', { name: 'Authentication', exact: true }).click()
+  await page.getByRole('link', { name: 'bot example', exact: true }).click()
+  await expect(page).toHaveURL(/#streaming\/a-bots-event-loop$/)
+  const heading = page.locator('#a-bots-event-loop')
+  await expect(heading).toBeInViewport()
+  await page.reload()
+  await expect(heading).toBeInViewport()
+  await expect(page.locator('blockquote')).toContainText('permanently converts')
+  await expect(page.locator('blockquote')).not.toContainText('[!WARNING]')
+  await page.locator('.contents-list').getByText('Game archives').click()
+  await page.locator('article').getByRole('link', { name: 'Games.ByUser', exact: true }).click()
+  await expect(page.locator('h1')).toHaveText('Games.ByUser')
+  expect(page.context().pages()).toHaveLength(1)
+})
+
+test('the mobile table of contents and each project guide fit the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('./#authentication')
+  await page.getByRole('button', { name: 'On this page' }).click()
+  await page.locator('.contents-list').getByText('Browser sign-in').click()
+  await expect(page.locator('#browser-sign-in')).toBeInViewport()
+  for (const guide of ['usage', 'streaming', 'errors', 'contributing', 'specification', 'playground']) {
+    await page.goto(`./#${guide}`)
+    await expect(page.locator('.guide')).toBeVisible()
+    await expect(page.locator('a[href*=".md"]')).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), guide).toBe(360)
+  }
+})

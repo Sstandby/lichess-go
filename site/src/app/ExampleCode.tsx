@@ -12,6 +12,7 @@ export function ExampleCode({ source }: { source: Example['source'] }) {
       {files.map(({ path, label }, index) => <button type="button" key={path} aria-pressed={selected === index}
         onClick={() => setSelected(index)}>{label || path}</button>)}
     </div>}
-    <CodeBlock key={path} code={code} title={path} href={`${repo}/blob/main/${path}`} />
+    <CodeBlock key={path} code={code} title={path === 'README.md' ? 'main.go' : path}
+      href={path === 'README.md' ? undefined : `${repo}/blob/main/${path}`} />
   </div>
 }

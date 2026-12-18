@@ -144,7 +144,7 @@ footer a { color: var(--muted); }
 }
 @media (max-width: 700px) {
   .links { gap: 16px; padding-right: 12px; }
-  .links a:first-child { display: none; }
+  .links a:nth-child(2) { display: none; }
   .menu { margin-left: 9px; }
-  .brand img { width: 125px; }
+  .brand img { width: clamp(94px, 32vw, 125px); }
 }
