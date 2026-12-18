@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'preact/compat'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ArrowUpRight, BookOpen, ChessKnight, ChevronRight, CodeXml, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 'lucide-preact'
 import banner from '../../../docs/assets/banner.svg?url'
 import { currentRoute, groupName, type Page } from './pages'
@@ -21,7 +21,7 @@ export function App() {
   const dialog = useRef<HTMLDialogElement>(null)
   const compact = !mobile && collapsed
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     function navigate() {
       const route = currentRoute()
       setRoute(route)

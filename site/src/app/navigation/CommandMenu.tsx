@@ -1,5 +1,5 @@
 import { createPortal } from 'preact/compat'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ArrowDown, ArrowUp, ArrowUpRight, CodeXml, CornerDownLeft, Search, X } from 'lucide-preact'
 import { methods as reference, methodEntry } from '../../features/reference/methods'
 import { pages as routes, groupName } from '../pages'
@@ -40,7 +40,7 @@ export function CommandMenu({ onNavigate }: { onNavigate: () => void }) {
     document.getElementById('command-options')?.scrollTo(0, 0)
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     function keyboard(event: KeyboardEvent) {
       const shortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
       const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
