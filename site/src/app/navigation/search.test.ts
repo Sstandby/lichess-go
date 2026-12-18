@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { indexMethods, search, type SearchEntry } from './search.ts'
+import { buildReference } from '../../../scripts/reference.ts'
+import { search, type SearchEntry } from './search.ts'
 
 const reference = readFileSync(new URL('../../../../api/operations.md', import.meta.url), 'utf8')
-const methods = indexMethods(reference)
+const methods = buildReference(reference).map(method => ({
+  ...method, keywords: method.operation, detail: method.endpoint,
+}))
 const pages: SearchEntry[] = [{ name: 'Player lookup', keywords: 'profile rating' }]
 
 test('each documented method has a unique qualified name and a Go source link', () => {
@@ -14,6 +17,8 @@ test('each documented method has a unique qualified name and a Go source link', 
   assert.equal(new Set(methods.map(method => method.name)).size, methods.length)
   for (const method of methods) {
     assert.match(method.name, /^\w+\.\w+$/)
+    assert.ok(method.description)
+    assert.ok(method.signature.includes(`Service) ${method.name.split('.')[1]}(`))
     assert.match(method.source, /\.go#L\d+$/)
   }
 })
@@ -29,4 +34,9 @@ test('all search terms must match the same method, operation ID or endpoint', ()
   const results = search('GET apiGamesUser /games/user', pages, methods)
   assert.deepEqual(results.map(item => item.name), ['Games.ByUser', 'Games.ByUserPGN'])
   assert.deepEqual(search('POST apiGamesUser', pages, methods), [])
+})
+
+test('the build rejects missing methods and stale Go source links', () => {
+  assert.throws(() => buildReference(reference.replace(/\| \[Email\].+/, '')), /Missing or duplicate/)
+  assert.throws(() => buildReference(reference.replace(/\.go#L\d+/, '.go#L1')), /Stale source location/)
 })

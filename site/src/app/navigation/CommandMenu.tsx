@@ -1,10 +1,10 @@
 import { createPortal } from 'preact/compat'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { ArrowDown, ArrowUp, ArrowUpRight, CodeXml, CornerDownLeft, Search, X } from 'lucide-preact'
-import operations from '../../../../api/operations.md?raw'
+import { methods as reference, methodEntry } from '../../features/reference/methods'
 import { examples, groupName } from '../examples'
 import { repo, resources } from '../project'
-import { indexMethods, search, type SearchEntry } from './search'
+import { search, type SearchEntry } from './search'
 import './command.css'
 
 interface Item extends SearchEntry {
@@ -20,8 +20,8 @@ const pages: Item[] = [
   ...resources.map(entry => ({ ...entry, group: 'Resources' })),
 ]
 
-const methods: Item[] = indexMethods(operations).map(({ source, ...method }) => ({
-  ...method, group: 'Go methods', href: `${repo}/blob/main/${source}`, Icon: CodeXml,
+const methods: Item[] = reference.map(method => ({
+  ...methodEntry(method), group: 'Go methods', href: `${repo}/blob/main/${method.source}`, Icon: CodeXml,
 }))
 
 export function CommandMenu({ onNavigate }: { onNavigate: () => void }) {

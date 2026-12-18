@@ -6,8 +6,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node build-go.mjs && vite",
-    "build": "tsc --noEmit && node build-go.mjs && vite build --base=./",
+    "dev": "node scripts/reference.ts && node build-go.mjs && vite",
+    "build": "node scripts/reference.ts && tsc --noEmit && node build-go.mjs && vite build --base=./",
     "preview": "vite preview",
     "test": "node --test \"src/**/*.test.ts\"",
     "test:browser": "playwright test"
