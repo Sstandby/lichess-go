@@ -1,6 +1,17 @@
-.start-intro { display: grid; align-items: center; grid-template-columns: 1fr 38%; margin: -12px 0 36px; min-height: 165px; }
+.start-intro {
+  display: grid;
+  grid-template-columns: 1fr 41%;
+  align-items: center;
+  column-gap: 26px;
+  margin: -8px 0 36px;
+}
 .start-intro p { margin-top: 13px; font-size: 17px; color: var(--soft); line-height: 1.7; max-width: 37ch; text-wrap: pretty; }
-.start-art { width: 110%; height: auto; margin: -4% 0 -4% -4%; color: var(--accent); }
+.start-art {
+  justify-self: end;
+  width: min(100%, 310px);
+  height: auto;
+  filter: drop-shadow(0 12px 12px light-dark(#1138431c, #02080a52));
+}
 .steps { counter-reset: step; padding-left: 14px; }
 .steps section { position: relative; padding: 0 0 42px 34px; border-left: 1px solid var(--line); counter-increment: step; }
 .steps section:last-child { padding-bottom: 0; border-color: transparent; }
@@ -39,10 +50,10 @@
 .request-demo a { display: inline; color: var(--accent); font: 13px var(--mono); }
 .request-demo a svg { vertical-align: middle; }
 @media (max-width: 700px) {
-  .start-intro { grid-template-columns: 1fr 30%; margin: 0 0 30px; min-height: 0; }
+  .start-intro { grid-template-columns: 1fr min(40%, 138px); column-gap: 10px; margin: 0 0 30px; }
   .start-intro > div { display: contents; }
   .start-intro p { grid-column: 1/-1; margin-top: 6px; max-width: none; font-size: 16px; }
-  .start-art { grid-area: 1/2; width: 120%; max-height: 82px; margin: -16% 0 -5% -14%; }
+  .start-art { grid-area: 1/2; }
   .steps { padding-left: 0; }
   .steps section { border: 0; padding: 0 0 35px; }
   .steps h2 { padding-left: 36px; }

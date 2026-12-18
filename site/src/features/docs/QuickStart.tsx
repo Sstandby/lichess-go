@@ -6,6 +6,7 @@ import { install } from '../../app/project'
 import { getPuzzle, type Puzzle } from '../puzzle/api'
 import { guides } from './catalog'
 import { Document } from './Document'
+import knight from './quick-start-knight.webp'
 import './quick-start.css'
 
 const steps = [
@@ -14,31 +15,6 @@ const steps = [
   { id: 'run', name: 'Run the program' },
   { id: 'next', name: 'Where to go next' },
 ]
-
-function ChessDiagram() {
-  return <svg class="start-art" aria-hidden="true" viewBox="0 0 300 176">
-    <defs>
-      <pattern id="squares" width="72" height="72" patternUnits="userSpaceOnUse">
-        <path d="M0 0h36v36H0zM36 36h36v36H36z" fill="currentColor" opacity=".12" />
-        <path d="M0 0H72V72H0ZM36 0V72M0 36H72" fill="none" stroke="currentColor" stroke-width=".7" opacity=".4" />
-      </pattern>
-      <radialGradient id="vignette"><stop offset=".36" stop-color="white" /><stop offset="1" stop-color="black" /></radialGradient>
-      <mask id="fade"><ellipse cx="150" cy="94" rx="154" ry="86" fill="url(#vignette)" /></mask>
-    </defs>
-    <g mask="url(#fade)">
-      <g transform="matrix(1 .5 -1 .5 152 86)">
-        <rect x="-180" y="-180" width="360" height="360" fill="url(#squares)" />
-        <path d="M0 0h36v36H0z" fill="currentColor" opacity=".35" />
-        <path d="M18 18h72v-36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3" />
-        <circle cx="90" cy="-18" r="5" fill="currentColor" />
-      </g>
-    </g>
-    <ellipse cx="152" cy="103" rx="27" ry="7" fill="#080b0d" opacity=".48" />
-    <image href="./pieces/gioco/bR.svg" x="197" y="14" width="54" height="58" />
-    <image href="./pieces/gioco/wN.svg" x="113" y="34" width="78" height="78" />
-    <image href="./pieces/gioco/wP.svg" x="57" y="66" width="46" height="46" />
-  </svg>
-}
 
 function Install() {
   const [fresh, setFresh] = useState(true)
@@ -119,7 +95,7 @@ export function QuickStart({ section }: { section: string }) {
         <p>Fetch today’s Lichess puzzle with Go. You’ll need <a class="guide-link" href="https://go.dev/doc/install"
           target="_blank" rel="noreferrer">Go 1.23 or later</a>. No API token required.</p>
       </div>
-      <ChessDiagram />
+      <img class="start-art" src={knight} width="960" height="562" alt="" />
     </div>
     <div class="steps">
       {steps.map(({ id, name }, index) => <section key={id}>
