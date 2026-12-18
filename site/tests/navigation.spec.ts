@@ -107,12 +107,14 @@ test('the install shortcut copies the release command and the board uses Gioco',
 
 test('the phone command menu works by touch and closes the navigation drawer', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
+  await page.route('https://lichess.org/api/puzzle/daily', route => route.abort('internetdisconnected'))
   await page.goto('./')
   await page.getByRole('button', { name: 'Toggle navigation' }).click()
   await page.getByRole('button', { name: 'Search examples' }).click()
   await page.getByRole('dialog').getByRole('combobox').fill('tactics')
   await page.getByRole('option', { name: 'Daily puzzle' }).click()
-  await expect(page.getByRole('heading', { name: 'Daily puzzle' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Daily puzzle unavailable' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Daily puzzle', exact: true, level: 1 })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('complementary')).toHaveCount(0)
 })
