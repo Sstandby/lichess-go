@@ -8,15 +8,15 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> ·
-  <a href="api/operations.md"><strong>API</strong></a> ·
-  <a href="#examples"><strong>Examples</strong></a> ·
-  <a href="#authentication"><strong>Auth</strong></a> ·
+  <a href="https://sstandby.github.io/lichess-go/#docs"><strong>Documentation</strong></a> ·
+  <a href="https://sstandby.github.io/lichess-go/#api"><strong>API</strong></a> ·
+  <a href="https://sstandby.github.io/lichess-go/#opening"><strong>Playground</strong></a> ·
+  <a href="https://sstandby.github.io/lichess-go/#authentication"><strong>Auth</strong></a> ·
   <a href="https://github.com/Sstandby/lichess-go/releases"><strong>Releases</strong></a>
 </p>
 
 **lichess-go** is a typed Go client for the [Lichess API](https://lichess.org/api).
-Its 24 services cover all 192 operations in [API reference 2.0.187](api/README.md),
+Its 24 services cover all 192 operations in [API reference 2.0.187](https://sstandby.github.io/lichess-go/#specification),
 from player profiles and game exports to live bot moves. The SDK uses only the
 Go standard library at runtime.
 
@@ -64,23 +64,23 @@ func main() {
 
 ## Examples
 
-Try the [interactive examples locally](site/README.md) to search Lichess TV
+Try the [interactive examples](https://sstandby.github.io/lichess-go/#opening) to search Lichess TV
 by opening moves, look up a player, solve today's puzzle or recommend
 practice from recent games. The playground runs the Go client in your
 browser without a token.
 
 | Task | Start with | Example or guide |
 | --- | --- | --- |
-| Find ongoing games by their opening moves | [`TV.Games`](api/operations.md#tv) | [Match a sequence of SAN moves](examples/opening/search.go) |
-| Find wins against titled players | [`Games.ByUser`](api/operations.md#games) | [Scan and resume a game archive](examples/titledwins/scan.go) |
-| Suggest a puzzle from recent games | [`Games.ByUser`](api/operations.md#games) · [`Puzzles.Next`](api/operations.md#puzzles) | [Rank training themes](examples/practice/review.go) |
-| Show a player's rating in Discord | [`Users.Get`](api/operations.md#users) | [Format a profile reply](examples/discord/main.go) |
-| Serve a signed-in user's profile | [`Account.Me`](api/operations.md#account) | [HTTP handler](examples/web/profile.go) |
-| Listen for challenges and moves | [`Bot.Events`](api/operations.md#bot) · [`Bot.StreamGame`](api/operations.md#bot) | [Run the read-only bot](docs/streaming.md#a-bots-event-loop) |
-| Export games as NDJSON or PGN | [`Games.ByUser`](api/operations.md#games) | [Stream a game archive](docs/streaming.md) |
-| Sign in with Lichess | [`OAuth.Begin`](oauth.go) | [Authorization code flow with PKCE](docs/authentication.md#browser-sign-in) |
+| Find ongoing games by their opening moves | [`TV.Games`](https://sstandby.github.io/lichess-go/#api/TV.Games) | [Match a sequence of SAN moves](https://sstandby.github.io/lichess-go/#opening) |
+| Find wins against titled players | [`Games.ByUser`](https://sstandby.github.io/lichess-go/#api/Games.ByUser) | [Scan and resume a game archive](https://sstandby.github.io/lichess-go/#player) |
+| Suggest a puzzle from recent games | [`Games.ByUser`](https://sstandby.github.io/lichess-go/#api/Games.ByUser) · [`Puzzles.Next`](https://sstandby.github.io/lichess-go/#api/Puzzles.Next) | [Rank training themes](https://sstandby.github.io/lichess-go/#puzzle) |
+| Show a player's rating in Discord | [`Users.Get`](https://sstandby.github.io/lichess-go/#api/Users.Get) | [Format a profile reply](https://sstandby.github.io/lichess-go/#discord) |
+| Serve a signed-in user's profile | [`Account.Me`](https://sstandby.github.io/lichess-go/#api/Account.Me) | [HTTP handler](https://sstandby.github.io/lichess-go/#web) |
+| Listen for challenges and moves | [`Bot.Events`](https://sstandby.github.io/lichess-go/#api/Bot.Events) · [`Bot.StreamGame`](https://sstandby.github.io/lichess-go/#api/Bot.StreamGame) | [Run the read-only bot](https://sstandby.github.io/lichess-go/#bot) |
+| Export games as NDJSON or PGN | [`Games.ByUser`](https://sstandby.github.io/lichess-go/#api/Games.ByUser) | [Stream a game archive](https://sstandby.github.io/lichess-go/#streaming) |
+| Sign in with Lichess | [`OAuth.Begin`](https://sstandby.github.io/lichess-go/#authentication/browser-sign-in) | [Authorization code flow with PKCE](https://sstandby.github.io/lichess-go/#authentication/browser-sign-in) |
 
-The [method index](api/operations.md) lists endpoint paths, response formats
+The [method index](https://sstandby.github.io/lichess-go/#api) lists endpoint paths, response formats
 and OAuth scopes. To try a profile lookup without cloning this repository, run
 
 ```sh
@@ -107,8 +107,8 @@ func myProfile(ctx context.Context, base *lichess.Client) (*lichess.UserExtended
 }
 ```
 
-For a web app, use [OAuth with PKCE](docs/authentication.md#browser-sign-in)
-and pass each user's token to `base.ForToken`. The [bot example](examples/bot)
+For a web app, use [OAuth with PKCE](https://sstandby.github.io/lichess-go/#authentication/browser-sign-in)
+and pass each user's token to `base.ForToken`. The [bot example](https://sstandby.github.io/lichess-go/#bot)
 also reads `.env` from its working directory.
 
 ## Read games as they arrive
@@ -137,7 +137,7 @@ func printGames(ctx context.Context, client *lichess.Client, username string) er
 
 Use `lichess.Ptr(false)` or `lichess.Ptr(int64(0))` to send an explicit value
 for an optional field. For a PGN download, call `Games.ByUserPGN` and close
-the returned reader when you're done. See [streaming games and events](docs/streaming.md)
+the returned reader when you're done. See [streaming games and events](https://sstandby.github.io/lichess-go/#streaming)
 for live feeds, cancellation and reconnecting.
 
 ## Run in a service
@@ -150,7 +150,7 @@ for live feeds, cancellation and reconnecting.
   blocks further requests to that server during the cooldown and never
   retries a move or a message on your behalf.
 
-See [timeouts, errors and rate limits](docs/operations.md) for handling failures
+See [timeouts, errors and rate limits](https://sstandby.github.io/lichess-go/#errors) for handling failures
 and running multiple replicas.
 
 ## Development
@@ -160,13 +160,13 @@ go test -race ./...
 go vet ./...
 ```
 
-The default suite runs offline. The [contributor guide](CONTRIBUTING.md)
+The default suite runs offline. The [contributor guide](https://sstandby.github.io/lichess-go/#contributing)
 covers the package layout, API generation and optional live account test.
 
 ## License
 
 The original code in lichess-go is available under the [MIT License](LICENSE).
-The bundled [Lichess OpenAPI specification](api/README.md) retains its
+The bundled [Lichess OpenAPI specification](https://sstandby.github.io/lichess-go/#specification) retains its
 [AGPL-3.0-or-later license](api/AGPL-3.0.txt).
 The examples site uses [Gioco chess pieces](site/public/pieces/gioco/README.txt)
 by sadsnake1 under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

@@ -3,6 +3,19 @@
 The playground runs the Go SDK in the browser. You can try it with a static
 file server and an internet connection. The site needs no account or token.
 
+## Read the documentation
+
+Start with the [Go quick start](https://sstandby.github.io/lichess-go/#docs)
+or open the [API reference](https://sstandby.github.io/lichess-go/#api).
+Each method has a stable link such as [Games.ByUser](https://sstandby.github.io/lichess-go/#api/Games.ByUser).
+Use the service list or filter by method name, request path, operation ID,
+response format or OAuth scope.
+
+The guides use the repository Markdown files. Edit the original guide and
+check the matching page in the preview. The build reads the method index
+and Go declarations before Vite starts. Restart Vite after regenerating
+the SDK to refresh the reference.
+
 ## Run locally
 
 Install Go 1.23 or later and Node.js 24 or later. From this directory, run
@@ -18,10 +31,10 @@ compiles [the browser entry point](cmd/playground/main.go).
 
 ## Search the examples
 
-Press Ctrl+K, Command+K or `/` to open the command menu. Search by example,
+Press Ctrl+K, Command+K or `/` to open the command menu. Search by guide, example,
 Go method, operation ID or endpoint path. Use the arrow keys and Enter to
 open the selected result. Escape returns to the current page. Method links
-come from the [generated API reference](../api/operations.md).
+come from the [API reference](https://sstandby.github.io/lichess-go/#api).
 
 ## Look up a player
 
@@ -121,8 +134,11 @@ first API request and reuses the client across screens.
 
 | Directory | What lives here |
 | --- | --- |
-| [src/app](src/app/) | Page layout, theme, example catalog and Go code viewer |
+| [src/app](src/app/) | Page layout, routes, theme, example catalog and Go code viewer |
 | [src/app/navigation](src/app/navigation/) | Sidebar, command menu and API reference search |
+| [src/features/docs](src/features/docs/) | Guide rendering, section links, Go quick start and examples |
+| [src/features/reference](src/features/reference/) | SDK services, method filters and typed arguments |
+| [scripts/reference.ts](scripts/reference.ts) | Checks method links and creates the site’s reference index |
 | [src/features](src/features/) | Opening finder, player lookup and daily puzzle, each with its own screen, typed API calls and unit tests |
 | [src/board](src/board/) | Chessboard and playback controls shared by openings and puzzles |
 | [src/lichess](src/lichess/) | WebAssembly loading and communication with the Go runtime |
@@ -144,9 +160,9 @@ For an interactive example, follow [Opening finder](src/features/opening/).
 3. Register the screen as `Content` in the catalog. Test the flow in
    [Playwright](tests/) using a fixture for the Lichess response.
 
-For an authenticated integration, register a `guide` with instructions and
-a command to run locally. Keep credentials out of browser code, build
-variables and public files.
+For an authenticated integration, add `instructions` with setup steps,
+a command to run locally and related methods. Keep credentials out of browser
+code, build variables and public files.
 
 ## Test and publish
 
