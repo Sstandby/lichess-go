@@ -33,6 +33,25 @@ test('the mobile table of contents and each project guide fit the screen', async
   }
 })
 
+test('the quick start knight returns on pointer exit and stays still with reduced motion', async ({ page }) => {
+  await page.goto('./#docs')
+  const board = page.locator('.start-art')
+  const knight = board.locator('image')
+  await expect(knight).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const home = await knight.boundingBox()
+
+  await board.hover()
+  await expect.poll(() => knight.boundingBox()).not.toEqual(home)
+  await page.locator('h1').hover()
+  await expect.poll(() => knight.boundingBox()).toEqual(home)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await board.hover()
+  expect(await board.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
+  expect(await knight.boundingBox()).toEqual(home)
+})
+
 test('quick start copies a complete program and tries the public request on demand', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   let calls = 0

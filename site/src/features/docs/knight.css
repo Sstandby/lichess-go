@@ -1,0 +1,24 @@
+@property --knight-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .knight-turn {
+    --knight-progress: 0;
+    --lift: calc(4 * var(--knight-progress) * (1 - var(--knight-progress)));
+    transition: --knight-progress 460ms linear(0, .025 6%, .15 18%, .85 82%, .975 94%, 1);
+  }
+  .start-art:hover .knight-turn { --knight-progress: 1; }
+  .knight-from { opacity: calc(1 - var(--knight-progress) * 1.8); }
+  .knight-to { opacity: calc(1.8 * var(--knight-progress) - .8); }
+  .knight-move {
+    transform: translate(calc(var(--dx) * var(--knight-progress)), calc(var(--dy) * var(--knight-progress)));
+  }
+  .knight-piece { transform: translateY(calc(-80px * var(--lift))); }
+  .knight-shadow {
+    opacity: calc(1 - .68 * var(--lift));
+    transform: scale(calc(1 + .24 * var(--lift)));
+  }
+}
