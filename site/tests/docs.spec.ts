@@ -69,3 +69,14 @@ test('the bot guide includes its configuration file and links to its stream', as
   await page.getByRole('link', { name: 'Bot.Events' }).click()
   await expect(page.locator('h1')).toHaveText('Bot.Events')
 })
+
+test('the examples table links directly to individual methods and web guides', async ({ page }) => {
+  await page.goto('./#usage/examples')
+  const table = page.locator('article table').first()
+  await expect(table).toBeVisible()
+  await expect(table.locator('a a')).toHaveCount(0)
+  await expect(table.getByRole('link', { name: 'Users.Get' })).toHaveAttribute('href', '#api/Users.Get')
+  await table.getByRole('link', { name: 'HTTP handler' }).click()
+  await expect(page).toHaveURL(/#web$/)
+  await expect(page.locator('main .source')).toContainText('func Profile(')
+})

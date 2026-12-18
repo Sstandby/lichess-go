@@ -16,6 +16,8 @@ const examples: Record<string, string> = {
 }
 
 export function guideLink(source: string, href: string, services: string[]) {
+  const site = 'https://sstandby.github.io/lichess-go/'
+  if (href.startsWith(site + '#')) return href.slice(site.length)
   if (/^https?:\/\//.test(href)) return href
   const url = new URL(href, `https://docs.local/${source}`)
   if (url.origin !== 'https://docs.local') return ''

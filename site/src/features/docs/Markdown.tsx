@@ -31,9 +31,10 @@ export function Markdown({ tokens, source, page }: { tokens: Token[], source: st
         if (token.text.startsWith('[README](')) return null
         return <p>{render(token.tokens)}</p>
       case 'link': {
-        const href = guideLink(source, token.href, services)
+        const label = token.tokens?.length === 1 && token.tokens[0].type === 'codespan' ? token.tokens[0].text : undefined
+        const href = label && methodNames.has(label) ? `#api/${label}` : guideLink(source, token.href, services)
         return <a href={href} target={href.startsWith('https://') ? '_blank' : undefined} rel="noreferrer">
-          {render(token.tokens)}
+          {label ? <code>{label}</code> : render(token.tokens)}
         </a>
       }
       case 'list': {
