@@ -12,7 +12,10 @@ function declaration(lines: string[], line: number, name: string) {
   }
   const notes: string[] = []
   for (let i = line - 2; lines[i]?.startsWith('// '); --i) notes.unshift(lines[i].slice(3))
-  return { signature: signature.slice(0, -2), description: notes.join(' ') }
+  const [params, returns] = signature.slice(prefix.length, -2).split(') ')
+  if (!returns || !params.startsWith('ctx context.Context')) throw new Error(`Invalid signature for ${name}`)
+  const args = params.split(', ').map(param => param.split(' '))
+  return { args, returns, description: notes.join(' ') }
 }
 
 export function buildReference(markdown = read('api/operations.md')) {

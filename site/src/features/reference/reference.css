@@ -1,0 +1,89 @@
+.reference-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 192px;
+  gap: clamp(32px, 5vw, 84px);
+  align-items: start;
+}
+.reference-lead { margin: 10px 0 24px; font-size: 16px; line-height: 1.7; color: var(--soft); }
+.reference-controls, .reference-controls > div { display: flex; align-items: center; gap: 10px; }
+.reference-controls > div, .reference-controls select {
+  padding: 0 14px;
+  height: 44px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.reference-controls > div { flex: 1; min-width: 0; }
+.reference-controls > div:focus-within { border-color: var(--accent); }
+.reference-controls input { width: 100%; height: 100%; outline: none; color: var(--text); }
+.reference-controls input::-webkit-search-cancel-button { display: none; }
+.reference-controls select { display: none; color: var(--soft); }
+.results-label { margin: 30px 0 10px; }
+.results-label span { font-size: 13px; color: var(--muted); }
+.method-list { border-top: 1px solid var(--line); }
+.method-list a {
+  display: flex;
+  padding: 17px 5px;
+  border-bottom: 1px solid var(--line);
+  gap: 15px;
+}
+.method-list a > span { min-width: 0; }
+.method-list strong { font: 550 14px var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.method-list a:hover strong, .method-list a:hover svg, .method-empty button { color: var(--accent); }
+.method-list small { margin-left: auto; white-space: nowrap; }
+.method-list svg { color: var(--muted); width: 15px; }
+.method-empty { padding: 40px 0; text-align: center; }
+.method-empty p { margin-bottom: 8px; }
+.endpoint {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--muted);
+  font: 12px/1.65 var(--mono);
+  overflow-wrap: anywhere;
+}
+.endpoint span { color: var(--accent); font-weight: 650; }
+.endpoint [data-verb=POST] { color: light-dark(#29683b, #8ed7a0); }
+.endpoint [data-verb=PUT] { color: light-dark(#8d5609, #f4b958); }
+.endpoint [data-verb=DELETE] { color: var(--danger); }
+.service-list {
+  position: sticky;
+  top: calc(var(--bar) + 32px);
+  max-height: calc(100dvh - var(--bar) - 60px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 8px;
+}
+.service-list h2 { padding: 2px 10px 12px; font-size: 14px; }
+.service-list a { display: flex; justify-content: space-between; color: var(--muted); padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+.service-list span { font: 11px var(--mono); }
+.service-list a:hover { color: var(--text); background: var(--surface); }
+.service-list a[aria-current] { color: var(--selected); background: var(--selection); }
+.method-doc { overflow-wrap: anywhere; }
+.method-doc h1 { font: 600 clamp(22px, 2.3vw, 32px)/1.4 var(--mono); letter-spacing: -.045em; }
+.reference-back { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.method-doc .endpoint { color: var(--text); font-size: 14px; padding: 14px 16px; background: var(--surface); border-radius: 8px; }
+.method-doc dl { margin: 10px 0 0; display: grid; grid-template-columns: minmax(106px, 27%) 1fr; }
+.method-doc dt, .method-doc dd { padding: 11px 4px; border-bottom: 1px solid var(--line); margin: 0; }
+.method-doc dt { color: var(--muted); }
+.method-doc dl > div { display: contents; }
+.method-doc dd, .method-doc dl > div dt { font: 13px/1.7 var(--mono); }
+.method-doc h2 { margin: 30px 0 10px; font-size: 20px; }
+.method-doc > code { display: block; }
+.reference-links { display: flex; gap: 14px; margin-top: 32px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 13px; }
+.related-method { margin: 15px 10px 0 0; color: var(--accent); }
+@media (max-width: 1120px) {
+  .reference-layout { display: block; }
+  .reference-controls select { display: block; }
+  .service-list { display: none; }
+}
+@media (max-width: 700px) {
+  .reference-controls { display: grid; }
+  .reference-controls input { font-size: 16px; }
+  .method-list a { gap: 5px; padding-inline: 0; }
+  .method-list small { display: none; }
+  .method-list svg { margin-left: auto; }
+  .method-list strong { font-size: 13px; }
+}

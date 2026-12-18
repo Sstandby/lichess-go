@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { ArrowUpRight, BookOpen, ChevronRight, CodeXml, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from 'lucide-preact'
 import banner from '../../../docs/assets/banner.svg?url'
-import { currentPage, groupName } from './examples'
+import { currentRoute, groupName } from './pages'
+import { Reference } from '../features/reference/Reference'
 import { ExampleCode } from './ExampleCode'
 import { Sidebar } from './navigation/Sidebar'
 import { repo, version } from './project'
@@ -9,7 +10,7 @@ import { repo, version } from './project'
 const narrow = matchMedia('(max-width: 1000px)')
 
 export function App() {
-  const [page, setPage] = useState(currentPage)
+  const [{ page, section }, setRoute] = useState(currentRoute)
   const [light, setLight] = useState(localStorage.getItem('theme') === 'light')
   const [collapsed, setCollapsed] = useState(localStorage.getItem('sidebar') === 'collapsed')
   const [mobile, setMobile] = useState(narrow.matches)
@@ -19,7 +20,7 @@ export function App() {
 
   useEffect(() => {
     function navigate() {
-      setPage(currentPage())
+      setRoute(currentRoute())
       setMenu(false)
       dialog.current?.close()
       window.scrollTo(0, 0)
@@ -76,16 +77,18 @@ export function App() {
     <Sidebar compact={compact} page={page} open={menu} onClose={() => setMenu(false)} />
     <main inert={menu}>
       <div class="container">
-        <div class="intro">
-          <h1>{page.name}</h1>
-          {'Content' in page && <button class="secondary" onClick={() => dialog.current?.showModal()}><CodeXml />View Go code</button>}
-          <p>{page.description}</p>
-        </div>
-        {'Content' in page ? <page.Content /> : <section class="detail">
-          <p>{page.guide.text}</p>
-          <pre>{page.guide.command}</pre>
-          <ExampleCode key={page.id} source={page.source} />
-        </section>}
+        {'group' in page ? <Reference section={section} /> : <>
+          <div class="intro">
+            <h1>{page.name}</h1>
+            {'Content' in page && <button class="secondary" onClick={() => dialog.current?.showModal()}><CodeXml />View Go code</button>}
+            <p>{page.description}</p>
+          </div>
+          {'Content' in page ? <page.Content /> : <section class="detail">
+            <p>{page.guide.text}</p>
+            <pre>{page.guide.command}</pre>
+            <ExampleCode key={page.id} source={page.source} />
+          </section>}
+        </>}
       </div>
     </main>
     <dialog ref={dialog} aria-label="Go example" onClick={event => { if (event.target === dialog.current) dialog.current?.close() }}>

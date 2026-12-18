@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'preact/hooks'
 import { ArrowUpRight, Check, ChevronDown, Copy, SquareTerminal } from 'lucide-preact'
-import { examples, groupName, type Example } from '../examples'
+import { pages, groupName, type Page } from '../pages'
 import { install, resources } from '../project'
 import { CommandMenu } from './CommandMenu'
 import './navigation.css'
 
-const groups = [...new Set(examples.map(groupName))]
+const groups = [...new Set(pages.map(groupName))]
 
 function InstallCommand() {
   const [status, setStatus] = useState<'idle' | 'copied' | 'manual'>('idle')
@@ -34,7 +34,7 @@ function InstallCommand() {
 }
 
 interface SidebarProps {
-  page: Example
+  page: Page
   compact: boolean
   open: boolean
   onClose: () => void
@@ -57,9 +57,9 @@ export function Sidebar({ page, compact, open, onClose }: SidebarProps) {
 
   return <aside class={open ? 'open' : ''} id="sidebar">
     <CommandMenu onNavigate={onClose} />
-    <nav aria-label="Examples">
+    <nav aria-label="Main">
       {groups.map(group => {
-        const entries = examples.filter(entry => groupName(entry) === group)
+        const entries = pages.filter(entry => groupName(entry) === group)
         const expanded = compact || !folded.includes(group)
         return <section class="nav-group" key={group} aria-label={group}>
           {!compact && <h2>

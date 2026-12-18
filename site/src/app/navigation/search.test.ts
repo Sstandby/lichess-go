@@ -18,7 +18,9 @@ test('each documented method has a unique qualified name and a Go source link', 
   for (const method of methods) {
     assert.match(method.name, /^\w+\.\w+$/)
     assert.ok(method.description)
-    assert.ok(method.signature.includes(`Service) ${method.name.split('.')[1]}(`))
+    assert.deepEqual(method.args[0], ['ctx', 'context.Context'])
+    assert.ok(method.args.every(arg => arg.length === 2))
+    assert.match(method.returns, /error\)?$/)
     assert.match(method.source, /\.go#L\d+$/)
   }
 })

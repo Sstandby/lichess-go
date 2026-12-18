@@ -85,11 +85,3 @@ export const examples: Example[] = [
     },
   },
 ]
-
-export function currentPage() {
-  return examples.find(page => page.id === location.hash.slice(1).split('?')[0]) ?? examples[0]
-}
-
-export function groupName(page: Example) {
-  return 'Content' in page ? 'Playground' : 'Go examples'
-}
