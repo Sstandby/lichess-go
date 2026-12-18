@@ -42,7 +42,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ page, compact, open, onClose }: SidebarProps) {
-  const groups = 'group' in page ? docs : playground
+  const groups = 'Content' in page ? playground : docs
   const [folded, setFolded] = useState<string[]>([])
   useEffect(() => {
     setFolded(previous => previous.filter(group => group !== groupName(page)))

@@ -4,6 +4,7 @@ import { ArrowUpRight, BookOpen, ChessKnight, ChevronRight, CodeXml, Menu, Moon,
 import banner from '../../../docs/assets/banner.svg?url'
 import { currentRoute, groupName, type Page } from './pages'
 import { Reference } from '../features/reference/Reference'
+import { GoExample } from '../features/docs/GoExample'
 import { ExampleCode } from './ExampleCode'
 import { Sidebar } from './navigation/Sidebar'
 import { repo, version } from './project'
@@ -69,7 +70,7 @@ export function App() {
         <span>{groupName(page)}</span><ChevronRight />{page.name}
       </div>}
       <div class="links">
-        {'group' in page ? <a href="#opening"><ChessKnight />Playground</a> : <a href="#docs"><BookOpen />Docs</a>}
+        {!('Content' in page) ? <a href="#opening"><ChessKnight />Playground</a> : <a href="#docs"><BookOpen />Docs</a>}
         <a href={repo} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
         <button class="icon" aria-label={light ? 'Use dark theme' : 'Use light theme'} onClick={() => setLight(!light)}>
           {light ? <Moon /> : <Sun />}
@@ -100,16 +101,13 @@ function PageView({ page, section, showCode }: { page: Page, section: string, sh
     </Suspense>
   }
 
+  if ('instructions' in page) return <GoExample key={page.id} page={page} />
   return <>
     <div class="intro">
       <h1>{page.name}</h1>
-      {'Content' in page && <button class="secondary" onClick={showCode}><CodeXml />View Go code</button>}
+      <button class="secondary" onClick={showCode}><CodeXml />View Go code</button>
       <p>{page.description}</p>
     </div>
-    {'Content' in page ? <page.Content /> : <section class="detail">
-      <p>{page.guide.text}</p>
-      <pre>{page.guide.command}</pre>
-      <ExampleCode key={page.id} source={page.source} />
-    </section>}
+    <page.Content />
   </>
 }

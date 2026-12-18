@@ -46,7 +46,7 @@ test('mobile navigation, board controls, code and other examples', async ({ page
     await menu.click()
     await page.getByRole('link', { name: title }).click()
     await expect(page.getByRole('heading', { name: title })).toBeVisible()
-    await expect(page.locator('main code')).toContainText('github.com/Sstandby/lichess-go')
+    await expect(page.locator('main .source code')).toContainText('github.com/Sstandby/lichess-go')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
   }
   await menu.click()

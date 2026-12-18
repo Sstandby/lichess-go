@@ -3,6 +3,8 @@ import { Bot, ChessKnight, Globe, MessageSquare, Puzzle, UserRound } from 'lucid
 import wins from '../../../examples/titledwins/scan.go?raw'
 import opening from '../../../examples/opening/search.go?raw'
 import discord from '../../../examples/discord/main.go?raw'
+import { version } from './project'
+import config from '../../../examples/bot/config.go?raw'
 import bot from '../../../examples/bot/main.go?raw'
 import web from '../../../examples/web/profile.go?raw'
 import review from '../../../examples/practice/review.go?raw'
@@ -20,6 +22,14 @@ interface SourceFile {
   label?: string
 }
 
+interface Instructions {
+  setup: string
+  command: string
+  steps: string[]
+  methods: string[]
+  guide: { name: string, href: string }
+}
+
 export type Example = {
   id: string
   name: string
@@ -27,7 +37,7 @@ export type Example = {
   keywords: string
   Icon: typeof ChessKnight
   source: SourceFile & { related?: SourceFile[] }
-} & ({ Content: ComponentType } | { guide: { text: string, command: string } })
+} & ({ Content: ComponentType } | { instructions: Instructions })
 
 export const examples: Example[] = [
   {
@@ -58,10 +68,20 @@ export const examples: Example[] = [
     id: 'bot', name: 'Bot events', Icon: Bot,
     description: 'Listen for challenges and game updates from a bot account.',
     keywords: 'stream challenges',
-    source: { path: 'examples/bot/main.go', code: bot },
-    guide: {
-      text: 'In the repository root, set LICHESS_TOKEN in your local .env file with the bot:play scope. Optionally set LICHESS_GAME_ID to watch one game. The observer only reads events.',
-      command: 'go run ./examples/bot',
+    source: {
+      label: 'main.go', path: 'examples/bot/main.go', code: bot,
+      related: [{ label: 'config.go', path: 'examples/bot/config.go', code: config }],
+    },
+    instructions: {
+      setup: 'Use an existing bot account. Set LICHESS_TOKEN in your environment or in a private .env file in the working directory. The token needs the bot:play scope.',
+      command: `go run github.com/Sstandby/lichess-go/examples/bot@${version}`,
+      steps: [
+        'The observer prints challenges and game events without accepting challenges or playing moves. Opening the stream disconnects any previous event listener for this token.',
+        'To follow one game, set LICHESS_GAME_ID to its ID before starting the command. Press Ctrl+C to close the stream.',
+        'Keep main.go and config.go together if you adapt this example. The configuration loader uses github.com/joho/godotenv to read the optional .env file.',
+      ],
+      methods: ['Bot.Events', 'Bot.StreamGame'],
+      guide: { name: 'Bot setup and tokens', href: '#streaming/a-bots-event-loop' },
     },
   },
   {
@@ -69,9 +89,15 @@ export const examples: Example[] = [
     description: 'Format a public Lichess profile for a Discord command.',
     keywords: 'bot command',
     source: { path: 'examples/discord/main.go', code: discord },
-    guide: {
-      text: 'Run this command from the repository root to preview the Markdown reply for a username. Pass your command argument to profile in your Discord handler.',
-      command: 'go run ./examples/discord thibault',
+    instructions: {
+      setup: 'Pass a Lichess username to preview the Markdown reply in your terminal. This example reads a public profile and needs no credentials.',
+      command: `go run github.com/Sstandby/lichess-go/examples/discord@${version} thibault`,
+      steps: [
+        'Replace thibault with a username. The command prints the player’s name, rapid rating and profile link. It handles players who haven’t played rapid yet.',
+        'In a Discord bot, create one client at startup. Pass the command context, the client and the username to profile, then send the returned string as your reply.',
+      ],
+      methods: ['Users.Get'],
+      guide: { name: 'Handling errors', href: '#errors/inspect-an-error' },
     },
   },
   {
@@ -79,9 +105,16 @@ export const examples: Example[] = [
     description: 'Serve the signed-in player’s profile from a Go HTTP handler.',
     keywords: 'oauth login account http',
     source: { path: 'examples/web/profile.go', code: web },
-    guide: {
-      text: 'Mount Profile on your server and look up the OAuth token in the current session. Keep the token on the server. Run the handler tests from the repository root.',
-      command: 'go test ./examples/web',
+    instructions: {
+      setup: 'After installing the SDK in a Go module, run the handler tests. They use a local test server and require no Lichess credentials.',
+      command: 'go test github.com/Sstandby/lichess-go/examples/web',
+      steps: [
+        'Import github.com/Sstandby/lichess-go/examples/web. Create a shared client at startup and pass in a tokenFor function that reads the current user’s token from a server-side session.',
+        'Mount the handler with mux.Handle("GET /profile", web.Profile(base, tokenFor)). It returns the account ID and username as JSON. Guests receive HTTP 401.',
+        'Pass the incoming request context through the handler so a disconnected browser cancels the upstream request.',
+      ],
+      methods: ['Account.Me', 'OAuth.Token'],
+      guide: { name: 'Browser sign-in', href: '#authentication/browser-sign-in' },
     },
   },
 ]

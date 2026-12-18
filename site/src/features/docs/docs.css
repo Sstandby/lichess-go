@@ -101,3 +101,11 @@
   .prose h2 { margin-top: 32px; padding-top: 24px; }
   .guide-table td, .guide-table th { padding: 12px; }
 }
+.example-related h2 { font-size: 14px; margin-bottom: 8px; }
+.example-related a { display: flex; padding-block: 6px; font-size: 13px; color: var(--muted); }
+.example-related svg { width: 14px; }
+.example-related a:hover { color: var(--accent); }
+.example-related a + h2 { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 20px; }
+@media (max-width: 1120px) {
+  .doc-rail.example-related { display: block; margin-top: 22px; }
+}

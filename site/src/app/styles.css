@@ -75,8 +75,6 @@ label, legend { font-size: 15px; font-weight: 550; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
-.detail { max-width: 760px; }
-.detail > p { margin-bottom: 20px; font-size: 15px; }
 dialog { background: var(--bg); color: var(--text); padding: 0; border: 1px solid var(--control); border-radius: 12px; width: min(820px, 94vw); }
 dialog section { padding: 20px; }
 dialog::backdrop { background: #000a; }

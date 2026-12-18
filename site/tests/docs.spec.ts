@@ -60,3 +60,12 @@ test('quick start copies a complete program and tries the public request on dema
   await expect(page.locator('.request-demo')).toContainText('Rating 1762')
   expect(calls).toBe(1)
 })
+
+test('the bot guide includes its configuration file and links to its stream', async ({ page }) => {
+  await page.goto('./#bot')
+  await expect(page.locator('.terminal')).toContainText('go run github.com/Sstandby/lichess-go/examples/bot@v0.1.0')
+  await page.getByRole('button', { name: 'config.go', exact: true }).click()
+  await expect(page.locator('.source code')).toContainText('func loadConfig(')
+  await page.getByRole('link', { name: 'Bot.Events' }).click()
+  await expect(page.locator('h1')).toHaveText('Bot.Events')
+})
