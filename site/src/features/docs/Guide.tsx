@@ -9,19 +9,24 @@ import playground from '../../../README.md?raw'
 import type { GuidePage } from './catalog'
 import { sources } from './links'
 import { Markdown, parseGuide } from './Markdown'
+import { QuickStart } from './QuickStart'
 import { Document } from './Document'
 
 const text = {
   usage: readme.slice(readme.indexOf('## Examples')),
-  docs: readme.slice(readme.indexOf('## Quick start') + '## Quick start'.length, readme.indexOf('## Examples')),
   authentication, streaming, errors, contributing, specification, playground,
 }
 
 export default function Guide({ page, section }: { page: GuidePage, section: string }) {
+  if (page.id === 'docs') return <QuickStart section={section} />
+  return <Article page={page} section={section} />
+}
+
+function Article({ page, section }: { page: Exclude<GuidePage, { id: 'docs' }>, section: string }) {
   const { tokens, sections } = useMemo(() => parseGuide(text[page.id]), [page])
   const title = text[page.id].match(/^# (.+)/)?.[1] ?? page.name
   return <Document page={page} section={section} sections={sections}>
     <h1>{title}</h1>
-    <Markdown page={page.id} source={page.id === 'docs' ? sources.usage : sources[page.id]} tokens={tokens} />
+    <Markdown page={page.id} source={sources[page.id]} tokens={tokens} />
   </Document>
 }

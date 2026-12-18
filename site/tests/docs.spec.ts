@@ -32,3 +32,31 @@ test('the mobile table of contents and each project guide fit the screen', async
     expect(await page.evaluate(() => document.documentElement.scrollWidth), guide).toBe(360)
   }
 })
+
+test('quick start copies a complete program and tries the public request on demand', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  let calls = 0
+  await page.route('https://lichess.org/**', async route => {
+    expect(route.request().url()).toBe('https://lichess.org/api/puzzle/daily')
+    expect(route.request().headers().authorization).toBeUndefined()
+    calls++
+    await route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: { puzzle: { id: 'AbC12', rating: 1762 } },
+    })
+  })
+  await page.goto('./#docs')
+  const setup = page.locator('.terminal').first()
+  await expect(setup).toContainText('go mod init')
+  await page.getByRole('button', { name: 'Existing module' }).click()
+  await expect(setup.locator('pre')).toHaveText('go get github.com/Sstandby/lichess-go@v0.1.0')
+  await page.getByRole('button', { name: 'Copy main.go code' }).click()
+  const program = await page.evaluate(() => navigator.clipboard.readText())
+  expect(program).toContain('package main')
+  expect(program).toContain('client.Puzzles.Daily(ctx)')
+  expect(calls).toBe(0)
+  await page.getByRole('button', { name: 'Try request' }).click()
+  await expect(page.locator('.request-demo a')).toHaveAttribute('href', 'https://lichess.org/training/AbC12')
+  await expect(page.locator('.request-demo')).toContainText('Rating 1762')
+  expect(calls).toBe(1)
+})

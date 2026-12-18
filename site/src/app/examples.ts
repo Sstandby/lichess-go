@@ -12,7 +12,7 @@ import { OpeningFinder } from '../features/opening/OpeningFinder'
 import { DailyPuzzle } from '../features/puzzle/DailyPuzzle'
 import { PlayerLookup } from '../features/player/PlayerLookup'
 
-const puzzle = readme.match(/^```go\r?\n([\s\S]*?)^```/m)?.[1] ?? ''
+export const dailyProgram = readme.match(/^```go\r?\n([\s\S]*?)^```/m)?.[1] ?? ''
 
 interface SourceFile {
   path: string
@@ -47,7 +47,7 @@ export const examples: Example[] = [
     description: 'Solve today’s puzzle or find one based on a player’s recent games.',
     keywords: 'training tactics recommendations practice mistakes',
     source: {
-      label: 'Daily puzzle', path: 'README.md', code: puzzle,
+      label: 'Daily puzzle', path: 'main.go', code: dailyProgram,
       related: [
         { label: 'Game review', path: 'examples/practice/review.go', code: review },
         { label: 'Theme selection', path: 'examples/practice/signals.go', code: signals },
