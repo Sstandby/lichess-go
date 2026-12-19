@@ -12,7 +12,7 @@ export const sources = {
 
 const routes = new Map(Object.entries(sources).map(([page, path]) => [path, page]))
 const examples: Record<string, string> = {
-  bot: 'bot', discord: 'discord', web: 'web', opening: 'opening', practice: 'puzzle', titledwins: 'player',
+  bot: 'bot', discord: 'discord', web: 'web', opening: 'opening', practice: 'puzzle', titledwins: 'player', insights: 'insights',
 }
 
 export function guideLink(source: string, href: string, services: string[]) {

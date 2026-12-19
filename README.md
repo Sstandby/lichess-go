@@ -66,13 +66,16 @@ func main() {
 
 Try the [interactive examples](https://sstandby.github.io/lichess-go/#opening) to search Lichess TV
 by opening moves, look up a player, solve today's puzzle or recommend
-practice from recent games. The playground runs the Go client in your
-browser without a token.
+practice from recent games. [Chess insights](https://sstandby.github.io/lichess-go/#insights)
+lets you explore a repertoire, review turning points and train on positions
+from past games. Start with the included sample or sign in to Lichess if
+your browser needs authorization to export games.
 
 | Task | Start with | Example or guide |
 | --- | --- | --- |
 | Find ongoing games by their opening moves | [`TV.Games`](https://sstandby.github.io/lichess-go/#api/TV.Games) | [Match a sequence of SAN moves](https://sstandby.github.io/lichess-go/#opening) |
 | Find wins against titled players | [`Games.ByUser`](https://sstandby.github.io/lichess-go/#api/Games.ByUser) | [Scan and resume a game archive](https://sstandby.github.io/lichess-go/#player) |
+| Analyze a player's decisions | [`Games.ByUser`](https://sstandby.github.io/lichess-go/#api/Games.ByUser) | [Explore Chess insights](https://sstandby.github.io/lichess-go/#insights) |
 | Suggest a puzzle from recent games | [`Games.ByUser`](https://sstandby.github.io/lichess-go/#api/Games.ByUser) · [`Puzzles.Next`](https://sstandby.github.io/lichess-go/#api/Puzzles.Next) | [Rank training themes](https://sstandby.github.io/lichess-go/#puzzle) |
 | Show a player's rating in Discord | [`Users.Get`](https://sstandby.github.io/lichess-go/#api/Users.Get) | [Format a profile reply](https://sstandby.github.io/lichess-go/#discord) |
 | Serve a signed-in user's profile | [`Account.Me`](https://sstandby.github.io/lichess-go/#api/Account.Me) | [HTTP handler](https://sstandby.github.io/lichess-go/#web) |

@@ -1,7 +1,8 @@
 # Interactive examples
 
 The playground runs the Go SDK in the browser. You can try it with a static
-file server and an internet connection. The site needs no account or token.
+file server and an internet connection. You can explore the examples without
+an account. Chess insights offers optional Lichess sign-in for live requests.
 
 ## Read the documentation
 
@@ -74,6 +75,73 @@ game time. Select a title in the chart legend to filter the opponents.
 Expand **Games**, then select a row to replay the win on Lichess from the
 winner's side. If the export fails, the profile and rating charts remain
 available. Choose **Retry** or **Resume scan** to continue.
+
+## Discover how you play chess
+
+Open [Chess insights](https://sstandby.github.io/lichess-go/#insights) or
+select **Insights** on a player's profile. The sample shows 200 real blitz
+games played by thibault between September and December 2026. It is labeled
+separately and never replaces a failed lookup.
+
+Enter a username, choose one time control and request 100, 200, 300 or 500
+games. Check **Games older than 90 days** before analyzing to revisit older
+decisions. The [archive reader](../examples/insights/archive.go) streams
+completed standard games. A browser worker replays legal moves. The report
+shows how many games were usable and how many included evaluations.
+Change the opponent rating filter to compare results against stronger,
+similarly rated or lower-rated players without downloading the games again.
+
+Some browsers receive a missing archive or authorization error from Lichess.
+**Sign in with Lichess** starts an optional OAuth login without extra scopes.
+The pending login uses session storage for the redirect and expires after ten
+minutes. The resulting token stays in the current WebAssembly instance and
+only applies to insights requests. **Disconnect Lichess** requests revocation.
+Reloading clears the in-memory session. You can also manage connected apps
+on [Lichess](https://lichess.org/account/oauth/app).
+
+### Read the reports
+
+- **Chess DNA** shows six tendencies. Expand a trait to see its formula and
+  eligible games. **Save card** creates a PNG on your device.
+- **Opening DNA** follows exact moves from the starting position. Choose
+  a side and follow the branches. Compare a position with peers or masters,
+  practice a continuation or send the moves to **Opening finder** to search
+  Lichess TV. Explorer requests send the selected position to Lichess.
+- **Turning points** groups losses and links to the critical move. All scores
+  use the selected player's perspective. A three-pawn lead or forced mate
+  counts as a winning position. Missing analysis stays unknown.
+- **Tilt detector** compares sessions, losing streaks and breaks. A session
+  resets after 30 minutes. The report measures behavior and cannot infer mood.
+- **Piece heatmap** compares destinations with Lichess players rated
+  1950–2050. Select a square on either board. The other modes show the
+  final move of each piece type or where the opponent captured it.
+- **Time management** overlays clock history with evaluations. Use the slider
+  to inspect a turn and open that move on Lichess.
+- **Your nemesis** groups observed opponent moves. Categories can overlap.
+- **GM match** compares move frequencies with ten grandmasters from the
+  December 2024 World Rapid and Blitz broadcasts. Strength is excluded.
+- **Progress** uses two consecutive groups of 100 games, or two equal
+  smaller groups when fewer games are available.
+
+### Train from your games
+
+**Blind spots** finds mistakes and possible tactical themes in the replies.
+The tags describe patterns such as a knight fork, a pin or a loose piece.
+They do not establish that a particular tactic was forced. Select a piece
+and its destination to compare your choice with the game and the engine.
+When a suggestion is missing, **Ask Stockfish** loads a separate local
+worker and searches to depth 14. Matching its top choice lengthens the
+review interval. Other choices return in ten minutes.
+
+**Predict a move** starts with an older position and reveals the continuation
+after you play. The different-choice rate uses your latest attempt on each
+position. The two training reports store attempts and scheduled review
+positions in local browser storage, separately by player, speed, opponent
+filter and sample. Clear site data to remove those records.
+
+These are descriptive statistics. Small samples and selective engine
+analysis can change the results substantially. The public reference games
+come from the [Lichess open database](https://database.lichess.org/).
 
 ## Solve the daily puzzle
 
@@ -188,3 +256,8 @@ They are licensed under [CC BY-NC-SA 4.0](public/pieces/gioco/LICENSE.txt).
 Use a different piece set or obtain permission for commercial use.
 The build collects the SDK, Go runtime, font and library licenses in
 `licenses.txt`.
+
+The optional engine runs the unmodified single-threaded Lite build of
+[Stockfish.js 19.0.2](https://github.com/nmrugg/stockfish.js/tree/v19.0.2).
+The build copies its worker, WebAssembly binary and GPLv3 license. The SDK
+does not depend on Stockfish.
