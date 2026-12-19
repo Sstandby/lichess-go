@@ -137,3 +137,40 @@
   .ins-row summary { grid-template-columns: 15px 1fr 36px 44px; gap: 6px; }
   .ins-row .ins-meter { display: none; }
 }
+.ins-tools, .ins-pieces, .ins-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ins-tools, .ins-chips { margin: 15px 0 0; }
+.ins-tools { gap: 10px; justify-content: space-between; }
+.ins-tools button { padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+.ins-tools button:hover { background: var(--surface); }
+.ins-pieces button { background: var(--raised); border: 1px solid var(--control); padding: 4px; }
+.ins-pieces button[aria-pressed=true] { border-color: var(--accent); }
+.ins-pieces img { height: 28px; width: 28px; }
+.ins-maps { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 12px; }
+.ins-maps h3 { overflow-wrap: anywhere; }
+.ins-heat { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 7px; overflow: hidden; container-type: inline-size; }
+.ins-heat button {
+  position: relative; display: grid; place-items: center; border: 1px solid var(--bg);
+  background: color-mix(in srgb, var(--accent) var(--fill), var(--shade));
+}
+.ins-heat button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--warm); }
+.ins-heat button:focus-visible { outline-offset: -3px; }
+.ins-heat :is(sup,sub) { position: absolute; left: 2px; top: 0; font: 500 2.6cqi var(--mono); color: var(--text); }
+.ins-heat sup { right: 2px; left: auto; bottom: 0; top: auto; }
+.ins-heat i { background: var(--bg); width: 1.6cqi; height: 1.6cqi; border-radius: 50%; }
+.ins-panel .ins-count { font: 13px var(--mono); margin-top: 10px; }
+.ins-count b { color: var(--selected); }
+.ins-chips span { font-size: 13px; color: var(--soft); background: var(--surface); padding: 6px 10px; border-radius: 6px; }
+.ins-chips b { color: var(--text); margin-left: 5px; font-weight: 540; }
+.ins-plot { border: 1px solid var(--line); border-radius: 10px; padding: 2px 18px 16px; margin-bottom: 12px; }
+.ins-plot .ins-tools { font: 13px var(--mono); }
+.ins-plot .ins-tools span { color: var(--accent); }
+.ins-plot .ins-tools span:last-child { color: var(--warm); }
+.ins-plot > svg { width: 100%; height: auto; fill: none; display: block; cursor: crosshair; }
+.ins-plot text { fill: var(--muted); font: 11px var(--mono); }
+.ins-plot path { stroke-linejoin: round; stroke-width: 2; }
+.ins-plot input { accent-color: var(--accent); margin: 0 0 5px; cursor: pointer; }
+.ins-plot input:focus-visible { outline: 2px solid var(--accent); }
+@container (max-width: 470px) {
+  .ins-maps { grid-template-columns: 1fr; gap: 4px; }
+  .ins-plot { padding-inline: 10px; }
+}

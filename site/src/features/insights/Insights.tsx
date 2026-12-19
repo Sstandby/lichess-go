@@ -1,3 +1,6 @@
+import { Clock } from './Clock'
+import { PieceMap } from './PieceMap'
+import { Timer, Grid3X3 } from 'lucide-preact'
 import { Losses, Tilt, Growth, Nemesis, Masters } from './Findings'
 import { ChartSpline, Crown, Flag, Swords, TrendingDown } from 'lucide-preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
@@ -16,6 +19,8 @@ const panels = [
   { id: 'dna', name: 'Chess DNA', Icon: Dna, Content: DNA },
   { id: 'losses', name: 'Turning points', Icon: Flag, Content: Losses },
   { id: 'tilt', name: 'Tilt detector', Icon: TrendingDown, Content: Tilt },
+  { id: 'heatmap', name: 'Piece heatmap', Icon: Grid3X3, Content: PieceMap },
+  { id: 'clock', name: 'Time management', Icon: Timer, Content: Clock },
   { id: 'nemesis', name: 'Your nemesis', Icon: Swords, Content: Nemesis },
   { id: 'masters', name: 'GM match', Icon: Crown, Content: Masters },
   { id: 'growth', name: 'Progress', Icon: ChartSpline, Content: Growth },
