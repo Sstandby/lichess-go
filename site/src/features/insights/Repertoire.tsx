@@ -55,7 +55,7 @@ export function Repertoire({ games, speed }: Report) {
       {next.toLowerCase() !== side && <p>Play the opponent’s side in this position. The original move below is theirs.</p>}
       <Exercise key={fen} puzzle={position(example, example.moves[line.length])} speed={speed} />
     </> : <div class="ins-split">
-      <Board key={side} title={name ?? next + ' to move'} moves={moves} orientation={side}
+      <Board key={side} title={name ?? (line.length ? 'Selected line' : 'Starting position')} moves={moves} orientation={side}
         playback={{ step, goTo: setStep }} />
       <div class="ins-tree">
         <div class="bar"><h3>{next} to move</h3><small>Played · Wins</small></div>

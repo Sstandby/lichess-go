@@ -154,14 +154,13 @@ export default function Insights() {
     async function start() {
       const authError = await login
       if (!active) return
-      if (authError) setError(authError)
-      else void analyze(player ? { player: username(player), speed, limit, older } : sample)
-      try {
+      if (authError) return setError(authError)
+      if (login) {
         const signedIn = await request<boolean>('connected')
-        if (active) setConnected(signedIn)
-      } catch {
-        // The bundled example works without loading the SDK.
+        if (!active) return
+        setConnected(signedIn)
       }
+      void analyze(player ? { player: username(player), speed, limit, older } : sample)
     }
     void start()
     return () => { active = false; current.current?.abort() }

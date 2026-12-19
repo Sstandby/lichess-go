@@ -5,6 +5,7 @@ import { pct, rate } from './style'
 interface Stats { white: number, draws: number, black: number }
 interface Result extends Stats { moves: (Stats & { san: string })[] }
 const total = (s: Stats) => s.white + s.draws + s.black
+const bands = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500]
 
 export function Explorer({ fen, rating, speed }: { fen: string, rating?: number, speed: string }) {
   const [results, setResults] = useState<Partial<Record<'masters' | 'peers', Result>>>({})
@@ -12,7 +13,8 @@ export function Explorer({ fen, rating, speed }: { fen: string, rating?: number,
   const [busy, setBusy] = useState('')
   const current = useRef<AbortController | null>(null)
   useEffect(() => () => current.current?.abort(), [])
-  const band = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500].findLast(r => rating != null && r <= rating)
+  const band = bands.findLast(r => rating != null && r <= rating)
+  const next = bands.find(r => r > (band ?? 0))
   async function lookup(source: 'peers' | 'masters') {
     if (busy) return
     const controller = new AbortController()
@@ -32,7 +34,8 @@ export function Explorer({ fen, rating, speed }: { fen: string, rating?: number,
     <h3>Other players’ choices</h3>
     {(['peers', 'masters'] as const).map(source => {
       const result = results[source]
-      const cohort = source === 'peers' ? `${band}+ group · ${speed}` : 'Masters'
+      const range = next ? `${band}–${next - 1}` : `${band}+`
+      const cohort = source === 'peers' ? `${range} · ${speed}` : 'Masters'
       if (source === 'peers' && band == null) return <small key={source}>No rating available for peer comparison.</small>
       return <div key={source}>
         {result ? <>
