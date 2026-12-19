@@ -18,10 +18,12 @@ import (
 	"github.com/Sstandby/lichess-go/examples/titledwins"
 )
 
-func run(client *lichess.Client, example, input, options string, signal, progress js.Value) (any, error) {
+func run(session *insightSession, client *lichess.Client, example, input, options string, signal, progress js.Value) (any, error) {
 	var ctx context.Context
 	var cancel context.CancelFunc
-	if example == "wins" {
+	if example == "archive" {
+		ctx, cancel = context.WithTimeout(context.Background(), 3*time.Minute)
+	} else if example == "wins" {
 		ctx, cancel = context.WithCancel(context.Background())
 	} else {
 		ctx, cancel = context.WithTimeout(context.Background(), 30*time.Second)
@@ -70,7 +72,7 @@ func run(client *lichess.Client, example, input, options string, signal, progres
 		}
 		return client.Puzzles.Next(ctx, &lichess.PuzzlesNextOptions{Angle: &input})
 	default:
-		return nil, errors.New("unknown example")
+		return session.run(ctx, client, example, input, options, progress)
 	}
 }
 
@@ -78,6 +80,8 @@ func message(err error) string {
 	var api *lichess.APIError
 	if errors.As(err, &api) {
 		switch api.StatusCode {
+		case 401, 403:
+			return "Lichess requires authorization for this request."
 		case 404:
 			if api.Operation == "apiUser" {
 				return "Player not found. Check the spelling of the username."
@@ -104,12 +108,13 @@ func main() {
 		panic(err)
 	}
 
+	var session insightSession
 	// Return to the browser's event loop before net/http waits on fetch.
 	js.Global().Set("lichessGo", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		example, input, options := args[0].String(), args[1].String(), args[2].String()
 		resolve, reject := args[3], args[4]
 		go func() {
-			value, err := run(client, example, input, options, args[5], args[6])
+			value, err := run(&session, client, example, input, options, args[5], args[6])
 			if err != nil {
 				reject.Invoke(message(err))
 				return

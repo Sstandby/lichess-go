@@ -16,7 +16,10 @@ async function start() {
 
 let ready: Promise<void> | undefined
 
-export async function request<T>(example: 'opening' | 'player' | 'ratings' | 'puzzle' | 'review' | 'wins', input = '', options = '',
+type Operation = 'opening' | 'player' | 'ratings' | 'puzzle' | 'review' | 'wins'
+  | 'archive' | 'cloud' | 'peers' | 'masters' | 'connect' | 'connected' | 'callback' | 'disconnect'
+
+export async function request<T>(example: Operation, input = '', options = '',
   signal?: AbortSignal, progress?: (data: string) => void): Promise<T> {
   try {
     await (ready ??= start())
