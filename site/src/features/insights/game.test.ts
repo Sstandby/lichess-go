@@ -53,3 +53,16 @@ test('identifies a knight fork after a mistake at the exact position', () => {
   assert.ok(g.us[3].themes.includes('Knight fork'))
   assert.match(g.us[3].fen, / b /)
 })
+
+test('en passant losses use the captured pawn’s square', () => {
+  const g = replay({ ...raw, moves: 'e4 h6 e5 d5 exd6', analysis: [] }, 'alex')!
+  assert.deepEqual(heat([g], 'p', 'lost'), { d5: 1 })
+})
+
+test('back-rank mates can be identified without counting a knight checkmate', () => {
+  const moves = 'e4 e6 Nf3 d5 exd5 exd5 d4 Nf6 Bd3 Nc6 O-O Bg4 Re1+ Be7 Bg5 Nxd4 Bxf6 gxf6 Nbd2 Qd7 c3 Nxf3+ Nxf3 O-O-O Qc2 Bxf3 Bf5 Be4 Bxd7+ Rxd7 Qa4 Rg8 Rxe4 dxe4 Qxa7 Rgd8 Qa8#'
+  const black = replay({ ...raw, moves, analysis: [] }, 'alex')!
+  assert.ok(black.us.at(-1)?.themes.includes('Back-rank mate'))
+  const g = replay({ ...raw, moves: 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#', analysis: [] }, 'riley')!
+  assert.equal(g.us.at(-1)?.themes.includes('Back-rank mate'), false)
+})

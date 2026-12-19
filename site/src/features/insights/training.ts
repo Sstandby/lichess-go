@@ -21,7 +21,7 @@ export function schedule(previous: Review | undefined, p: Position, matched: boo
 }
 
 export function mistakes(games: Game[]) {
-  return games.flatMap(g => g.us.filter(isError).map(m => position(g, m)))
+  return games.flatMap(g => g.us.filter(m => isError(m) || m.themes.includes('Back-rank mate')).map(m => position(g, m)))
     .sort((a, b) => Number(!!b.themes.length) - Number(!!a.themes.length) || Number(!!b.best) - Number(!!a.best))
 }
 

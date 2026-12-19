@@ -94,7 +94,7 @@ export function dna(games: Game[]) {
 export function heat(games: Game[], piece: Piece, mode: 'moves' | 'lost' | 'last') {
   const counts: Record<string, number> = {}
   for (const g of games) {
-    const squares = mode === 'lost' ? g.theirs.filter(m => m.captured === piece).map(m => m.to)
+    const squares = mode === 'lost' ? g.theirs.filter(m => m.captured === piece).map(m => m.capturedOn!)
       : g.us.filter(m => m.piece === piece).map(m => m.to)
     for (const square of mode === 'last' ? squares.slice(-1) : squares) counts[square] = (counts[square] ?? 0) + 1
   }

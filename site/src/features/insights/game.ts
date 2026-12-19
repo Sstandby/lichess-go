@@ -47,6 +47,7 @@ export interface Ply {
   piece: Piece
   to: Square
   captured?: Piece
+  capturedOn?: Square
   check: boolean
   phase: Phase
   cp?: number
@@ -109,6 +110,7 @@ export function replay(raw: ExportGame, player: string): Game | undefined {
     moves.push({
       san: m.san, uci: m.lan, fen: m.before, ply: i + 1, own, phase, cp,
       piece: m.piece, to: m.to, captured: m.captured, check: /[+#]$/.test(m.san),
+      capturedOn: m.isEnPassant() ? (m.to[0] + m.from[1]) as Square : m.captured && m.to,
       best: entry?.best, judgment: entry?.judgment?.name,
       drop: cp == null || prev == null ? undefined : (prev - cp) * (own ? 1 : -1),
       remaining: clock == null ? undefined : clock / 100,
@@ -119,7 +121,7 @@ export function replay(raw: ExportGame, player: string): Game | undefined {
   const us = moves.filter(m => m.own)
   if (!us.length) return
   for (const m of us) {
-    if (isError(m)) m.themes = threats(moves, m.ply)
+    if (isError(m) || moves[m.ply]?.san.endsWith('#')) m.themes = threats(moves, m.ply)
   }
   return {
     id: raw.id, color, speed: raw.speed, status: raw.status,
