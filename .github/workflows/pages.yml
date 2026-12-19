@@ -30,7 +30,7 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
       - run: npm test
-      - run: go test -race ../examples/opening ../examples/titledwins
+      - run: go test -race ../examples/opening ../examples/titledwins ../examples/insights
       - run: GOOS=js GOARCH=wasm go vet ./cmd/playground
       - run: npm run build
       - run: npx playwright install --with-deps chromium --only-shell
