@@ -108,6 +108,6 @@ function PageView({ page, section, showCode }: { page: Page, section: string, sh
       <button class="secondary" onClick={showCode}><CodeXml />View Go code</button>
       <p>{page.description}</p>
     </div>
-    <page.Content />
+    <Suspense fallback={<p role="status">Loading…</p>}><page.Content /></Suspense>
   </>
 }

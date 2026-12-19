@@ -1,0 +1,168 @@
+import { useEffect, useRef, useState } from 'preact/hooks'
+import { AtSign, ChartNoAxesCombined, ChevronDown, Dna, LoaderCircle, Search, X } from 'lucide-preact'
+import { username } from '../../lichess/username'
+import { connect, login } from '../../lichess/connect'
+import { request } from '../../lichess/client'
+import { loadArchive, sample, type Archive, type Query } from './archive'
+import { day, rating, type Report } from './shared'
+import { gap, speeds } from './game'
+import { rate, winRate } from './style'
+import { DNA } from './DNA'
+import './insights.css'
+
+const panels = [
+  { id: 'dna', name: 'Chess DNA', Icon: Dna, Content: DNA },
+]
+
+const bands = ['All opponents', 'Within 100 points', 'Stronger (+100)', 'Lower (−100)']
+
+function Dashboard({ data }: { data: Archive }) {
+  const [band, setBand] = useState(0)
+  const [view, setView] = useState(() => new URLSearchParams(location.hash.split('?')[1]).get('view'))
+  const panel = panels.find(item => item.id === view) ?? panels[0]
+  const games = data.games.filter(g => {
+    const delta = gap(g)
+    return !band || delta != null && (band === 1 ? Math.abs(delta) <= 100 : band === 2 ? delta > 100 : delta < -100)
+  })
+  const report: Report = { player: data.player, games, archive: data.games, speed: data.speed, group: bands[band] }
+  const stats = [
+    ['Games', games.length], ['Win rate', rate(winRate(games))], ['Your avg.', rating(games)],
+    ['Opp. avg.', rating(games, true)], ['Analyzed', games.filter(g => g.analyzed).length],
+  ]
+  function show(id: string) {
+    setView(id)
+    const params = new URLSearchParams(location.hash.split('?')[1])
+    params.set('view', id)
+    history.replaceState(null, '', '#insights?' + params)
+  }
+  return <>
+    <div class="ins-summary">
+      <div>
+        <h2>{data.player} {data.demo && <span>Sample archive</span>}</h2>
+        <small>{data.speed} · {day(data.games.at(-1)!.start)} – {day(data.games[0].start)}</small>
+      </div>
+      <label class="ins-select"><select aria-label="Opponent strength" value={band} onChange={e => setBand(+e.currentTarget.value)}>
+        {bands.map((v, i) => <option key={i} value={i}>{v}</option>)}
+      </select><ChevronDown /></label>
+    </div>
+    <dl class="ins-kpi">
+      {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+    {!!data.skipped && <p>{data.skipped} incomplete or invalid game scores skipped.</p>}
+    <div class="ins-workspace">
+      <div class="ins-nav" role="group" aria-label="Insight reports">
+        {panels.map(({ id, name, Icon }) =>
+          <button key={id} aria-pressed={panel.id === id} onClick={() => show(id)}><Icon />{name}</button>)}
+      </div>
+      <section class="ins-panel" key={panel.id + band} aria-label={panel.name}>
+        {games.length ? <panel.Content {...report} /> : <p>No games in this rating range. Try all opponents.</p>}
+      </section>
+    </div>
+    <p class="ins-foot">Only completed standard games. Ratings are from the game export. A dash means there isn’t enough evidence.
+      {games.length < 20 && ' This is a small sample. A single game can change the percentages considerably.'}</p>
+  </>
+}
+
+const limits = [100, 200, 300, 500]
+
+export default function Insights() {
+  const params = new URLSearchParams(location.hash.split('?')[1])
+  const [player, setPlayer] = useState(params.get('player') ?? '')
+  const [speed, setSpeed] = useState(speeds.find(s => s === params.get('speed')) ?? 'blitz')
+  const [limit, setLimit] = useState(limits.find(n => n === Number(params.get('limit'))) ?? 200)
+  const [data, setData] = useState<Archive>()
+  const [loading, setLoading] = useState<Query>()
+  const [count, setCount] = useState(0)
+  const [error, setError] = useState('')
+  const [connected, setConnected] = useState(false)
+  const [signing, setSigning] = useState(false)
+  const current = useRef<AbortController | null>(null)
+
+  async function analyze(query: Query) {
+    if (!query.player) return setError('Enter a Lichess username, @handle or profile URL.')
+    current.current?.abort()
+    const controller = new AbortController()
+    current.current = controller
+    const url = new URLSearchParams(location.hash.split('?')[1])
+    if (query.demo) {
+      for (const key of ['player', 'speed', 'limit']) url.delete(key)
+    } else {
+      url.set('player', query.player)
+      url.set('speed', query.speed)
+      url.set('limit', String(query.limit))
+    }
+    history.replaceState(null, '', '#insights' + (url.size ? '?' + url : ''))
+    setError('')
+    setData(undefined)
+    setCount(0)
+    setLoading(query)
+    try {
+      const result = await loadArchive(query, controller.signal, setCount)
+      if (!controller.signal.aborted) setData(result)
+    } catch (err) {
+      if (!controller.signal.aborted) setError((err as Error).message)
+      controller.abort()
+    } finally {
+      if (current.current === controller) setLoading(undefined)
+    }
+  }
+
+  useEffect(() => {
+    let active = true
+    async function start() {
+      const authError = await login
+      if (!active) return
+      if (authError) setError(authError)
+      else void analyze(player ? { player: username(player), speed, limit } : sample)
+      try {
+        const signedIn = await request<boolean>('connected')
+        if (active) setConnected(signedIn)
+      } catch {
+        // The bundled example works without loading the SDK.
+      }
+    }
+    void start()
+    return () => { active = false; current.current?.abort() }
+  }, [])
+
+  async function authorize() {
+    setSigning(true)
+    try {
+      if (!connected) await connect(username(player), speed, limit)
+      else await request('disconnect')
+    } catch {
+      setError(connected ? 'Disconnected locally. Check your app permissions on Lichess.' : 'Unable to start sign-in. Allow session storage and try again.')
+    } finally {
+      setSigning(false)
+      setConnected(false)
+    }
+  }
+
+  return <div class="insights">
+    <form onSubmit={e => { e.preventDefault(); void analyze({ player: username(player), speed, limit }) }}>
+      <label class="ins-player"><AtSign />
+        <input aria-label="Lichess username" value={player} placeholder="Lichess username" spellcheck={false} autoComplete="off"
+          onInput={e => setPlayer(e.currentTarget.value)} />
+      </label>
+      <label class="ins-select"><select aria-label="Time control" value={speed} onChange={e => setSpeed(e.currentTarget.value)}>
+        {speeds.map(s => <option key={s} value={s}>{s === 'ultraBullet' ? 'UltraBullet' : s[0].toUpperCase() + s.slice(1)}</option>)}
+      </select><ChevronDown /></label>
+      <label class="ins-select"><select aria-label="Game limit" value={limit} onChange={e => setLimit(+e.currentTarget.value)}>
+        {limits.map(n => <option value={n} key={n}>{n} games</option>)}
+      </select><ChevronDown /></label>
+      <button class="primary" type="submit" disabled={!player.trim() || signing}><Search />Analyze</button>
+    </form>
+    <div class="ins-links">
+      <button onClick={() => void analyze(sample)} disabled={loading?.demo}><ChartNoAxesCombined />Try sample</button>
+      <button disabled={signing || !!loading && !loading.demo} onClick={authorize}>
+        {connected ? 'Disconnect Lichess' : 'Sign in with Lichess'}</button>
+    </div>
+    {error && <p role="alert">{error} {!connected && 'Some exports require sign-in. You can also try the sample.'}</p>}
+    {loading && <div class="ins-loading" role="status"><LoaderCircle class="spin" />
+      <div>Replaying {loading.demo ? 'sample games' : loading.player + '’s games'} · {count} / {loading.limit}
+        <progress max={loading.limit} value={count}/></div>
+      <button class="icon" aria-label="Cancel analysis" onClick={() => current.current?.abort()}><X /></button>
+    </div>}
+    {data && <Dashboard data={data} />}
+  </div>
+}

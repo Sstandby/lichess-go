@@ -1,3 +1,6 @@
+import { lazy } from 'preact/compat'
+import archive from '../../../examples/insights/archive.go?raw'
+import { ChartNoAxesCombined } from 'lucide-preact'
 import type { ComponentType } from 'preact'
 import { Bot, ChessKnight, Globe, MessageSquare, Puzzle, UserRound } from 'lucide-preact'
 import wins from '../../../examples/titledwins/scan.go?raw'
@@ -51,6 +54,12 @@ export const examples: Example[] = [
     description: 'Explore ratings, results and victories against titled players on Lichess.',
     keywords: 'user profile rating titled wins gm history',
     source: { path: 'examples/titledwins/scan.go', code: wins },
+  },
+  {
+    id: 'insights', name: 'Chess insights', Icon: ChartNoAxesCombined, Content: lazy(() => import('../features/insights/Insights')),
+    description: 'Discover how you play chess. Explore your habits across 100 to 500 recent games.',
+    keywords: 'style dna heatmap tilt openings clock nemesis tactics training blind spots progress masters',
+    source: { path: 'examples/insights/archive.go', code: archive },
   },
   {
     id: 'puzzle', name: 'Daily puzzle', Icon: Puzzle, Content: DailyPuzzle,
