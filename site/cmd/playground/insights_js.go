@@ -87,8 +87,6 @@ func (s *insightSession) run(ctx context.Context, client *lichess.Client, action
 	switch action {
 	case "archive":
 		return loadArchive(ctx, client, input, opts, progress)
-	case "cloud":
-		return client.Analysis.CloudEval(ctx, input, nil)
 	case "peers":
 		return client.Explorer.Lichess(ctx, &lichess.ExplorerLichessOptions{
 			FEN: &input, Speeds: []string{opts.Speed}, Ratings: []int64{opts.Rating},

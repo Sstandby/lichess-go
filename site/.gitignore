@@ -4,3 +4,4 @@ generated/
 public/licenses.txt
 test-results/
 playwright-report/
+public/stockfish/

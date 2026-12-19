@@ -17,7 +17,7 @@ async function start() {
 let ready: Promise<void> | undefined
 
 type Operation = 'opening' | 'player' | 'ratings' | 'puzzle' | 'review' | 'wins'
-  | 'archive' | 'cloud' | 'peers' | 'masters' | 'connect' | 'connected' | 'callback' | 'disconnect'
+  | 'archive' | 'peers' | 'masters' | 'connect' | 'connected' | 'callback' | 'disconnect'
 
 export async function request<T>(example: Operation, input = '', options = '',
   signal?: AbortSignal, progress?: (data: string) => void): Promise<T> {

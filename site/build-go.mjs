@@ -16,6 +16,7 @@ writeFileSync('generated/client.wasm.gz', gzipSync(readFileSync('generated/clien
 
 const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8'))
 const licenses = {
+  "Stockfish.js 19.0.2 (GPL-3.0) — source and build instructions at https://github.com/nmrugg/stockfish.js/tree/v19.0.2": "node_modules/stockfish/Copying.txt",
   'lichess-go': '../LICENSE',
   'Go runtime': 'GO-LICENSE',
   'Chess pieces': 'public/pieces/gioco/README.txt',
@@ -23,3 +24,9 @@ const licenses = {
 }
 writeFileSync('public/licenses.txt', Object.entries(licenses)
   .map(([name, file]) => `${name}\n\n${readFileSync(file, 'utf8')}`).join('\n\n'))
+
+mkdirSync('public/stockfish', { recursive: true })
+for (const ext of ['js', 'wasm']) {
+  const file = `stockfish-19-lite-single.${ext}`
+  copyFileSync(`node_modules/stockfish/bin/${file}`, `public/stockfish/${file}`)
+}
