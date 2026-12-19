@@ -38,7 +38,10 @@
 .insights dt { color: var(--muted); font-size: 13px; }
 .insights dd { font-size: 23px; font-weight: 570; letter-spacing: -.04em; line-height: 1.35; margin-top: 4px; }
 .ins-workspace { display: grid; grid-template-columns: 174px minmax(0, 1fr); gap: 30px; align-items: start; }
-.ins-nav { display: grid; gap: 4px; align-content: start; position: sticky; top: calc(var(--bar) + 24px); }
+.ins-workspace { scroll-margin-top: calc(var(--bar) + 20px); }
+.ins-nav { position: sticky; top: calc(var(--bar) + 24px); max-height: calc(100dvh - var(--bar) - 44px); overflow-y: auto; scrollbar-width: thin; }
+.ins-reports { display: grid; gap: 4px; }
+.ins-all { display: none; }
 .ins-nav button { text-align: left; gap: 10px; padding: 9px 10px; line-height: 1.35; border-radius: 6px; font-size: 13.5px; }
 .ins-nav button:hover { background: var(--surface); }
 .ins-nav button[aria-pressed=true], .ins-tools button[aria-pressed=true] { color: var(--selected); background: var(--selection); font-weight: 550; }
@@ -91,17 +94,22 @@
 }
 @media (max-width: 1180px) {
   .ins-workspace { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .ins-nav { position: static; grid-template-columns: repeat(4, 1fr); }
+  .ins-nav { display: flex; min-width: 0; z-index: 3; background: var(--bg); top: var(--bar); padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .ins-reports { display: flex; position: relative; overflow-x: auto; scrollbar-width: none; }
+  .ins-nav button { white-space: nowrap; flex: none; min-height: 40px; }
+  .ins-all { display: grid; place-items: center; position: relative; width: 40px; flex: none; border-left: 1px solid var(--line); }
+  .ins-all select { position: absolute; inset: 0; opacity: 0; }
+  .ins-all:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; }
 }
 @media (max-width: 700px) {
   .insights form { grid-template-columns: 1fr 1fr; }
   .ins-player, .insights form .primary { grid-column: 1/-1; }
-  .ins-nav { grid-template-columns: repeat(3, 1fr); }
-  .ins-nav button { font-size: 12px; flex-direction: column; gap: 5px; text-align: center; padding: 8px 2px; }
+  .ins-nav button { font-size: 13px; gap: 7px; padding: 8px 10px; }
   .ins-summary select { height: 38px; }
-  .insights .ins-kpi { gap: 11px; grid-template-columns: repeat(3, 1fr); margin-bottom: 15px; }
+  .insights .ins-kpi { gap: 4px; grid-template-columns: repeat(5, auto); justify-content: space-between; margin-bottom: 6px; padding: 6px 0 15px; }
+  .ins-kpi dt { font-size: clamp(10px, 3vw, 12px); }
   .ins-kpi > div + div { padding-left: 0; border: 0; }
-  .insights dd { font-size: 20px; }
+  .insights dd { font-size: clamp(17px, 5vw, 20px); }
   .ins-readings > div { padding: 12px; }
   .ins-list span:nth-child(2) { max-width: 14ch; }
 }

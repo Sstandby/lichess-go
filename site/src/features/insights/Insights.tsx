@@ -1,14 +1,13 @@
-import { Repertoire } from './Repertoire'
-import { GitBranch } from 'lucide-preact'
-import { BlindSpots, Predict } from './Training'
-import { Crosshair, History } from 'lucide-preact'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import {
+  AtSign, ChartNoAxesCombined, ChartSpline, ChevronDown, Crosshair, Crown, Dna, Flag, GitBranch, Grid3X3,
+  History, LoaderCircle, Search, Swords, Timer, TrendingDown, X,
+} from 'lucide-preact'
 import { Clock } from './Clock'
 import { PieceMap } from './PieceMap'
-import { Timer, Grid3X3 } from 'lucide-preact'
+import { Repertoire } from './Repertoire'
+import { BlindSpots, Predict } from './Training'
 import { Losses, Tilt, Growth, Nemesis, Masters } from './Findings'
-import { ChartSpline, Crown, Flag, Swords, TrendingDown } from 'lucide-preact'
-import { useEffect, useRef, useState } from 'preact/hooks'
-import { AtSign, ChartNoAxesCombined, ChevronDown, Dna, LoaderCircle, Search, X } from 'lucide-preact'
 import { username } from '../../lichess/username'
 import { connect, login } from '../../lichess/connect'
 import { request } from '../../lichess/client'
@@ -35,7 +34,29 @@ const panels = [
 
 const bands = ['All opponents', 'Within 100 points', 'Stronger (+100)', 'Lower (−100)']
 
+function Reports({ active, show }: { active: string, show: (id: string) => void }) {
+  const list = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = list.current!
+    const button = el.querySelector<HTMLButtonElement>('[aria-pressed=true]')!
+    if (el.scrollWidth > el.clientWidth) el.scrollLeft = button.offsetLeft - (el.clientWidth - button.offsetWidth) / 2
+  }, [active])
+  return <div class="ins-nav">
+    <div ref={list} class="ins-reports" role="group" aria-label="Insight reports">
+      {panels.map(({ id, name, Icon }) =>
+        <button key={id} aria-pressed={active === id} onClick={() => show(id)}><Icon />{name}</button>)}
+    </div>
+    <label class="ins-all">
+      <ChevronDown />
+      <select aria-label="Choose a report" value={active} onChange={e => show(e.currentTarget.value)}>
+        {panels.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+    </label>
+  </div>
+}
+
 function Dashboard({ data }: { data: Archive }) {
+  const workspace = useRef<HTMLDivElement>(null)
   const [band, setBand] = useState(0)
   const [view, setView] = useState(() => new URLSearchParams(location.hash.split('?')[1]).get('view'))
   const panel = panels.find(item => item.id === view) ?? panels[0]
@@ -49,6 +70,8 @@ function Dashboard({ data }: { data: Archive }) {
     ['Opp. avg.', rating(games, true)], ['Analyzed', games.filter(g => g.analyzed).length],
   ]
   function show(id: string) {
+    const area = workspace.current!
+    if (area.getBoundingClientRect().top < 0) area.scrollIntoView({ block: 'start' })
     setView(id)
     const params = new URLSearchParams(location.hash.split('?')[1])
     params.set('view', id)
@@ -68,11 +91,8 @@ function Dashboard({ data }: { data: Archive }) {
       {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>
     {!!data.skipped && <p>{data.skipped} incomplete or invalid game scores skipped.</p>}
-    <div class="ins-workspace">
-      <div class="ins-nav" role="group" aria-label="Insight reports">
-        {panels.map(({ id, name, Icon }) =>
-          <button key={id} aria-pressed={panel.id === id} onClick={() => show(id)}><Icon />{name}</button>)}
-      </div>
+    <div class="ins-workspace" ref={workspace}>
+      <Reports active={panel.id} show={show} />
       <section class="ins-panel" key={panel.id + band} aria-label={panel.name}>
         {games.length ? <panel.Content {...report} /> : <p>No games in this rating range. Try all opponents.</p>}
       </section>
