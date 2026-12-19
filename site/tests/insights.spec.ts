@@ -1,0 +1,134 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const headers = { 'Access-Control-Allow-Origin': '*' }
+const game = {
+  id: 'abcdefgh', status: 'mate', variant: 'standard', speed: 'blitz', winner: 'black',
+  createdAt: 1700000000000, lastMoveAt: 1700000120000, moves: 'f3 e5 g4 Qh4#',
+  players: { white: { user: { id: 'riley' }, rating: 1710 }, black: { user: { id: 'guest' }, rating: 1750 } },
+  clocks: [18000, 18000, 16000, 17700], clock: { initial: 180, increment: 0 },
+  analysis: [{ eval: 0 }, { eval: 330 }, { mate: -1, best: 'e2e4', judgment: { name: 'Blunder' } }],
+}
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+
+test('all eleven sample reports fit a phone and run without a Lichess request', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  const requests: string[] = []
+  await page.route(/https:\/\/(explorer\.)?lichess\.org\//, route => {
+    requests.push(route.request().url())
+    return route.abort()
+  })
+  await page.goto('./#insights')
+  await expect(page.locator('.ins-summary')).toContainText('Sample archive', { timeout: 20000 })
+  await expect(page.locator('.ins-kpi')).toContainText('200')
+  const reports = page.getByRole('group', { name: 'Insight reports' }).getByRole('button')
+  await expect(reports).toHaveCount(11)
+  for (const report of await reports.all()) {
+    await report.click()
+    await expect(report).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.ins-panel h2')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), await report.innerText()).toBe(360)
+  }
+  await button(page, 'Piece heatmap').click()
+  await button(page, 'Bishop').click()
+  await expect(page.locator('.ins-heat')).toHaveCount(2)
+  await page.getByLabel('Map events').selectOption('lost')
+  await expect(page.locator('.ins-heat')).toHaveCount(1)
+  await button(page, 'Chess DNA').click()
+  const download = page.waitForEvent('download')
+  await button(page, 'Save card').click()
+  expect((await download).suggestedFilename()).toBe('thibault-chess-dna.png')
+  expect(requests).toEqual([])
+})
+
+test('a single export powers losses, practice, review scheduling and live opening search', async ({ page }) => {
+  let exports = 0
+  await page.route('https://lichess.org/api/games/user/**', route => {
+    const req = route.request()
+    const url = new URL(req.url())
+    expect(url.pathname).toBe('/api/games/user/Riley')
+    expect(url.searchParams.get('perfType')).toBe('blitz')
+    expect(url.searchParams.get('max')).toBe('500')
+    expect(url.searchParams.get('clocks')).toBe('true')
+    expect(url.searchParams.get('evals')).toBe('true')
+    expect(Number(url.searchParams.get('until'))).toBeLessThan(Date.now() - 89 * 86400000)
+    expect(url.searchParams.has('until')).toBe(true)
+    expect(req.headers().authorization).toBeUndefined()
+    exports++
+    const records = [game, game, { ...game, id: 'bad', moves: 'z9' }, { ...game, id: 'other', speed: 'rapid' }]
+    return route.fulfill({ headers, contentType: 'application/x-ndjson', body: records.map(g => JSON.stringify(g)).join('\n') })
+  })
+  await page.goto('./#insights?player=Riley&limit=500&older=1')
+  await expect(page.locator('.ins-kpi')).toContainText('Games1')
+  await expect(page.getByText(/1 incomplete/)).toBeVisible()
+  await button(page, 'Turning points').click()
+  await page.locator('.ins-row summary').click()
+  await expect(page.locator('.ins-list a')).toHaveAttribute('href', 'https://lichess.org/abcdefgh/white#3')
+  await button(page, 'Blind spots').click()
+  await button(page, 'e2, White pawn').click()
+  await button(page, 'e4, empty').click()
+  await expect(page.getByText(/matches the engine/)).toBeVisible()
+  await expect(page.getByText(/Next review/)).toBeVisible()
+  await button(page, 'Predict a move').click()
+  await button(page, 'g2, White pawn').click()
+  await button(page, 'g4, empty').click()
+  await expect(page.getByText('Same move as before')).toBeVisible()
+  await button(page, 'Blind spots').click()
+  await expect(page.getByText(/No more reviews/)).toBeVisible()
+  await button(page, 'Opening DNA').click()
+  await page.locator('.ins-tree button').first().click()
+  await page.getByRole('link', { name: 'Find live games' }).click()
+  await expect(page.getByLabel('PGN moves')).toHaveValue('f3')
+  await expect(button(page, 'Blitz')).toHaveAttribute('aria-pressed', 'true')
+  expect(exports).toBe(1)
+})
+
+test('an unannotated position can be evaluated by the local Stockfish worker', async ({ page }) => {
+  await page.route('https://lichess.org/**', route => route.fulfill({
+    headers, body: JSON.stringify({ ...game, analysis: undefined }),
+  }))
+  await page.goto('./#insights?player=riley&view=predict')
+  await button(page, 'g2, White pawn').click()
+  await button(page, 'g4, empty').click()
+  await button(page, 'Ask Stockfish').click()
+  await expect(page.locator('.ins-response dd').last()).toHaveText(/^[a-hNBRQK]/, { timeout: 20000 })
+})
+
+test('optional sign-in preserves the requested view and keeps the token out of storage', async ({ page }) => {
+  let exchanged = 0
+  await page.route('https://lichess.org/oauth?**', route => {
+    const query = new URL(route.request().url()).searchParams
+    expect(query.get('code_challenge_method')).toBe('S256')
+    expect(query.has('scope')).toBe(false)
+    const callback = query.get('redirect_uri') + '?state=' + query.get('state') + '&code=sample'
+    return route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(callback)})</script>` })
+  })
+  await page.route('https://lichess.org/api/token', route => {
+    if (route.request().method() === 'DELETE') return route.fulfill({ headers, status: 204 })
+    exchanged++
+    expect(route.request().postData()).toContain('code_verifier=')
+    return route.fulfill({ headers, json: { access_token: 'test-session', token_type: 'Bearer', expires_in: 300 } })
+  })
+  await page.route('https://lichess.org/api/games/user/**', route => {
+    if (!route.request().headers().authorization) return route.fulfill({ headers, status: 404 })
+    expect(route.request().headers().authorization).toBe('Bearer test-session')
+    return route.fulfill({ headers, body: JSON.stringify(game) })
+  })
+  await page.route('https://explorer.lichess.org/**', route => {
+    const req = route.request()
+    expect(req.headers().authorization).toBe('Bearer test-session')
+    expect(new URL(req.url()).searchParams.get('ratings')).toBe('1600')
+    return route.fulfill({ headers, json: { white: 4, black: 4, draws: 2, moves: [{ san: 'e4', white: 3, black: 2, draws: 1 }] } })
+  })
+  await page.goto('./#insights?player=riley&view=openings')
+  await expect(page.getByRole('alert')).toContainText('archive')
+  await button(page, 'Sign in with Lichess').click()
+  await expect(page.locator('.ins-panel h2')).toHaveText('Opening DNA')
+  expect(exchanged).toBe(1)
+  expect(new URL(page.url()).search).toBe('')
+  expect(await page.evaluate(() => JSON.stringify([sessionStorage, localStorage]))).not.toContain('test-session')
+  await page.locator('.ins-explorer button').first().click()
+  await expect(page.locator('.ins-explorer')).toContainText('60%')
+  await button(page, 'Disconnect Lichess').click()
+  await expect(button(page, 'Sign in with Lichess')).toBeVisible()
+})
