@@ -8,9 +8,16 @@ import (
 	lichess "github.com/Sstandby/lichess-go"
 )
 
+type Filter struct {
+	Speed string
+	Limit int
+	Until *int64
+}
+
 // Archive streams a single time control. Keep games without engine analysis
 // so that the sample doesn't favor players who request it after a loss.
-func Archive(ctx context.Context, client *lichess.Client, player, speed string, limit int, visit func(lichess.GameJSON) error) error {
+func Archive(ctx context.Context, client *lichess.Client, player string, filter Filter, visit func(lichess.GameJSON) error) error {
+	speed, limit := filter.Speed, filter.Limit
 	switch speed {
 	case lichess.PerfTypeUltraBullet, lichess.PerfTypeBullet, lichess.PerfTypeBlitz,
 		lichess.PerfTypeRapid, lichess.PerfTypeClassical, lichess.PerfTypeCorrespondence:
@@ -21,7 +28,7 @@ func Archive(ctx context.Context, client *lichess.Client, player, speed string, 
 		return errors.New("choose between 1 and 500 games")
 	}
 	games, err := client.Games.ByUser(ctx, player, &lichess.GamesByUserOptions{
-		Max: lichess.Ptr(int64(limit)), PerfType: &speed,
+		Max: lichess.Ptr(int64(limit)), PerfType: &speed, Until: filter.Until,
 		Finished: lichess.Ptr(true), Ongoing: lichess.Ptr(false),
 		Moves: lichess.Ptr(true), Clocks: lichess.Ptr(true), Opening: lichess.Ptr(true),
 		Evals: lichess.Ptr(true), Division: lichess.Ptr(true),

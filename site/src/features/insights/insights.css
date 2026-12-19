@@ -208,3 +208,8 @@
 .ins-path svg { width: 12px; }
 .ins-split .board-title { height: auto; min-height: 32px; }
 .ins-pieces button:not(:has(img)) { padding: 7px 12px; }
+.ins-links label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 420; color: var(--soft); cursor: pointer; }
+.ins-links input { width: 14px; height: 14px; accent-color: var(--accent); margin: 0; }
+@media (max-width: 700px) {
+  .ins-links label { width: 100%; order: 3; }
+}

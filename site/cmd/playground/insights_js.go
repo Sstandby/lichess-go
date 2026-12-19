@@ -11,8 +11,7 @@ import (
 )
 
 type filters struct {
-	Speed  string
-	Limit  int
+	insights.Filter
 	Rating int64
 }
 
@@ -21,7 +20,7 @@ func loadArchive(ctx context.Context, client *lichess.Client, player string, opt
 	if !progress.Truthy() {
 		return 0, errors.New("missing archive callback")
 	}
-	err := insights.Archive(ctx, client, player, opts.Speed, opts.Limit, func(g lichess.GameJSON) error {
+	err := insights.Archive(ctx, client, player, opts.Filter, func(g lichess.GameJSON) error {
 		data, err := json.Marshal(g)
 		if err != nil {
 			return err

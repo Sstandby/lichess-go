@@ -15,7 +15,7 @@ import (
 func TestArchive(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		if r.URL.Path != "/api/games/user/hero" || q.Get("max") != "2" || q.Get("perfType") != "rapid" || q.Has("analysed") || q.Get("ongoing") != "false" {
+		if r.URL.Path != "/api/games/user/hero" || q.Get("until") != "1600000000000" || q.Get("max") != "2" || q.Get("perfType") != "rapid" || q.Has("analysed") || q.Get("ongoing") != "false" {
 			t.Errorf("unexpected URL %v", r.URL)
 		}
 		for _, param := range []string{"moves", "clocks", "opening", "evals", "division", "finished"} {
@@ -37,7 +37,7 @@ func TestArchive(t *testing.T) {
 		t.Fatal(err)
 	}
 	var ids []string
-	err = Archive(context.Background(), client, "hero", "rapid", 2, func(g lichess.GameJSON) error {
+	err = Archive(context.Background(), client, "hero", Filter{Speed: "rapid", Limit: 2, Until: lichess.Ptr(int64(1600000000000))}, func(g lichess.GameJSON) error {
 		ids = append(ids, g.ID)
 		return nil
 	})
@@ -45,7 +45,7 @@ func TestArchive(t *testing.T) {
 		t.Fatalf("games %v, err %v", ids, err)
 	}
 	stop := errors.New("stop")
-	err = Archive(context.Background(), client, "hero", "rapid", 2, func(lichess.GameJSON) error { return stop })
+	err = Archive(context.Background(), client, "hero", Filter{Speed: "rapid", Limit: 2, Until: lichess.Ptr(int64(1600000000000))}, func(lichess.GameJSON) error { return stop })
 	if !errors.Is(err, stop) {
 		t.Fatalf("visitor error: %v", err)
 	}
@@ -56,7 +56,7 @@ func TestArchiveRejectsInvalidFiltersBeforeRequest(t *testing.T) {
 		speed string
 		limit int
 	}{{"blitz", 0}, {"bullet", 501}, {"rapid,blitz", 100}} {
-		if Archive(context.Background(), nil, "hero", tc.speed, tc.limit, nil) == nil {
+		if Archive(context.Background(), nil, "hero", Filter{Speed: tc.speed, Limit: tc.limit}, nil) == nil {
 			t.Errorf("accepted %+v", tc)
 		}
 	}

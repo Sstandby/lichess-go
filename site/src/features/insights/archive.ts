@@ -7,6 +7,7 @@ export interface Query {
   speed: string
   limit: number
   demo?: boolean
+  older?: boolean
 }
 
 export const sample: Query = { player: 'thibault', speed: 'blitz', limit: 200, demo: true }
@@ -45,8 +46,9 @@ export function loadArchive(query: Query, signal: AbortSignal, progress: (n: num
     }
     worker.onerror = () => reject(new Error('The game analysis worker stopped. Try again.'))
     signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+    const until = query.older ? Date.now() - 90 * 86400000 : undefined
     const source = demo ? snapshot(signal).then(list => list.forEach(enqueue))
-      : request<number>('archive', player, JSON.stringify({ speed, limit }), signal, line => enqueue(JSON.parse(line)))
+      : request<number>('archive', player, JSON.stringify({ speed, limit, until }), signal, line => enqueue(JSON.parse(line)))
     source.then(() => { done = true; finish() }, reject)
   }).finally(() => worker.terminate())
 }

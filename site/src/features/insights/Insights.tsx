@@ -89,6 +89,7 @@ export default function Insights() {
   const [player, setPlayer] = useState(params.get('player') ?? '')
   const [speed, setSpeed] = useState(speeds.find(s => s === params.get('speed')) ?? 'blitz')
   const [limit, setLimit] = useState(limits.find(n => n === Number(params.get('limit'))) ?? 200)
+  const [older, setOlder] = useState(params.get('older') === '1')
   const [data, setData] = useState<Archive>()
   const [loading, setLoading] = useState<Query>()
   const [count, setCount] = useState(0)
@@ -104,11 +105,13 @@ export default function Insights() {
     current.current = controller
     const url = new URLSearchParams(location.hash.split('?')[1])
     if (query.demo) {
-      for (const key of ['player', 'speed', 'limit']) url.delete(key)
+      for (const key of ['player', 'speed', 'limit', 'older']) url.delete(key)
     } else {
       url.set('player', query.player)
       url.set('speed', query.speed)
       url.set('limit', String(query.limit))
+      if (query.older) url.set('older', '1')
+      else url.delete('older')
     }
     history.replaceState(null, '', '#insights' + (url.size ? '?' + url : ''))
     setError('')
@@ -132,7 +135,7 @@ export default function Insights() {
       const authError = await login
       if (!active) return
       if (authError) setError(authError)
-      else void analyze(player ? { player: username(player), speed, limit } : sample)
+      else void analyze(player ? { player: username(player), speed, limit, older } : sample)
       try {
         const signedIn = await request<boolean>('connected')
         if (active) setConnected(signedIn)
@@ -147,7 +150,7 @@ export default function Insights() {
   async function authorize() {
     setSigning(true)
     try {
-      if (!connected) await connect(username(player), speed, limit)
+      if (!connected) await connect(username(player), speed, limit, older)
       else await request('disconnect')
     } catch {
       setError(connected ? 'Disconnected locally. Check your app permissions on Lichess.' : 'Unable to start sign-in. Allow session storage and try again.')
@@ -158,7 +161,7 @@ export default function Insights() {
   }
 
   return <div class="insights">
-    <form onSubmit={e => { e.preventDefault(); void analyze({ player: username(player), speed, limit }) }}>
+    <form onSubmit={e => { e.preventDefault(); void analyze({ player: username(player), speed, limit, older }) }}>
       <label class="ins-player"><AtSign />
         <input aria-label="Lichess username" value={player} placeholder="Lichess username" spellcheck={false} autoComplete="off"
           onInput={e => setPlayer(e.currentTarget.value)} />
@@ -173,6 +176,7 @@ export default function Insights() {
     </form>
     <div class="ins-links">
       <button onClick={() => void analyze(sample)} disabled={loading?.demo}><ChartNoAxesCombined />Try sample</button>
+      <label><input type="checkbox" checked={older} onChange={e => setOlder(e.currentTarget.checked)} />Games older than 90 days</label>
       <button disabled={signing || !!loading && !loading.demo} onClick={authorize}>
         {connected ? 'Disconnect Lichess' : 'Sign in with Lichess'}</button>
     </div>
