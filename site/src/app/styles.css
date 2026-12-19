@@ -95,3 +95,4 @@ dialog::backdrop { background: #000a; }
 @media (max-width: 375px) {
   .intro .secondary svg { display: none; }
 }
+.ins-entry { color: var(--selected); font-size: 13px; margin-top: 14px; }

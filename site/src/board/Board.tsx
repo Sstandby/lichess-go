@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks'
 import './board.css'
 
 interface BoardProps {
+  orientation?: 'black' | 'white'
   moves: Move[]
   title: string
   start?: string
@@ -21,11 +22,11 @@ interface BoardProps {
 const pieces = { p: 'pawn', b: 'bishop', k: 'king', n: 'knight', r: 'rook', q: 'queen' }
 
 export function Board({ moves, title, start = DEFAULT_POSITION, initialStep = moves.length,
-  lastMove, interaction, playback }: BoardProps) {
+  lastMove, orientation, interaction, playback }: BoardProps) {
   const [localStep, setStep] = useState(initialStep)
   const step = playback?.step ?? localStep
   const goTo = playback?.goTo ?? setStep
-  const [flipped, setFlipped] = useState(start.split(' ')[1] === 'b')
+  const [flipped, setFlipped] = useState(orientation ? orientation === 'black' : start.split(' ')[1] === 'b')
   const last = moves[step - 1]
   const fen = last?.after ?? start
   const position = new Chess(fen)

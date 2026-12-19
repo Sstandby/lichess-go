@@ -41,6 +41,7 @@ export function DailyPuzzle() {
         <p role="alert">{error}</p>
         {!personal && <button type="button" class="secondary" onClick={loadDaily}>Retry</button>}
       </div>}
+      {personal && <a class="ins-entry" href={'#insights?view=blind&player=' + encodeURIComponent(name)}>Train on positions from your games</a>}
       {personal && report && <Recommendation report={report} angle={angle} busy={busy} onChoose={next} />}
     </div>
 

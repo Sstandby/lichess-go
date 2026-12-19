@@ -1,3 +1,5 @@
+import { Repertoire } from './Repertoire'
+import { GitBranch } from 'lucide-preact'
 import { BlindSpots, Predict } from './Training'
 import { Crosshair, History } from 'lucide-preact'
 import { Clock } from './Clock'
@@ -19,6 +21,7 @@ import './insights.css'
 
 const panels = [
   { id: 'dna', name: 'Chess DNA', Icon: Dna, Content: DNA },
+  { id: 'openings', name: 'Opening DNA', Icon: GitBranch, Content: Repertoire },
   { id: 'losses', name: 'Turning points', Icon: Flag, Content: Losses },
   { id: 'tilt', name: 'Tilt detector', Icon: TrendingDown, Content: Tilt },
   { id: 'heatmap', name: 'Piece heatmap', Icon: Grid3X3, Content: PieceMap },

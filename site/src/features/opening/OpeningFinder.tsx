@@ -32,8 +32,9 @@ function Matches({ result }: { result: OpeningResult }) {
 }
 
 export function OpeningFinder() {
-  const [pgn, setPgn] = useState(openings[0].pgn)
-  const [speed, setSpeed] = useState('all')
+  const params = new URLSearchParams(location.hash.split('?')[1])
+  const [pgn, setPgn] = useState(params.get('pgn')?.slice(0, 16000) || openings[0].pgn)
+  const [speed, setSpeed] = useState(speeds.find(s => s.id === params.get('speed'))?.id ?? 'all')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<OpeningResult>()
   const [error, setError] = useState('')
@@ -144,6 +145,7 @@ export function OpeningFinder() {
         : error ? <p role="alert">{error}</p>
         : result ? <Matches result={result} />
         : <p class="message">Search to see who played these exact moves from the starting position.</p>}
+      <a class="ins-entry" href="#insights?view=openings">Explore your repertoire in Opening DNA <ArrowUpRight /></a>
     </section>
   </>
 }
