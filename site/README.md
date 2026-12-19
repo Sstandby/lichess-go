@@ -97,7 +97,7 @@ The pending login uses session storage for the redirect and expires after ten
 minutes. The resulting token stays in the current WebAssembly instance and
 only applies to insights requests. **Disconnect Lichess** requests revocation.
 Reloading clears the in-memory session. You can also manage connected apps
-on [Lichess](https://lichess.org/account/oauth/app).
+on [Lichess](https://lichess.org/account/security).
 
 ### Read the reports
 
