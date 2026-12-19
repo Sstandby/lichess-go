@@ -174,3 +174,20 @@
   .ins-maps { grid-template-columns: 1fr; gap: 4px; }
   .ins-plot { padding-inline: 10px; }
 }
+.ins-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .88fr); align-items: start; gap: 26px; margin-top: 14px; }
+.ins-split .move-controls .icon { width: clamp(30px, 5cqi, 38px); }
+.ins-response { display: grid; gap: 10px; }
+.ins-response > button { justify-self: start; }
+.ins-response dl > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 9px 0; }
+.ins-response dd { font: 500 15px var(--mono); margin-top: 0; }
+.ins-response code { color: var(--soft); font: 13px/1.7 var(--mono); }
+.ins-explorer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.ins-explorer h3, .ins-explorer > small { width: 100%; }
+.ins-explorer .ins-chips { margin: 6px 0 0; }
+.ins-explorer small { line-height: 1.5; }
+.ins-themes { justify-content: start; gap: 6px; }
+.ins-themes button { border: 1px solid var(--edge); }
+@container (max-width: 650px) {
+  .ins-split { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ins-split .preview { max-width: 410px; width: 100%; margin-inline: auto; }
+}

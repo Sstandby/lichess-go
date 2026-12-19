@@ -5,6 +5,7 @@ import { mean } from './style'
 
 export interface Report {
   player: string
+  demo?: boolean
   games: Game[]
   archive: Game[]
   speed: string

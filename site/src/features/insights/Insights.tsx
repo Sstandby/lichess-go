@@ -1,3 +1,5 @@
+import { BlindSpots, Predict } from './Training'
+import { Crosshair, History } from 'lucide-preact'
 import { Clock } from './Clock'
 import { PieceMap } from './PieceMap'
 import { Timer, Grid3X3 } from 'lucide-preact'
@@ -24,6 +26,8 @@ const panels = [
   { id: 'nemesis', name: 'Your nemesis', Icon: Swords, Content: Nemesis },
   { id: 'masters', name: 'GM match', Icon: Crown, Content: Masters },
   { id: 'growth', name: 'Progress', Icon: ChartSpline, Content: Growth },
+  { id: 'blind', name: 'Blind spots', Icon: Crosshair, Content: BlindSpots },
+  { id: 'predict', name: 'Predict a move', Icon: History, Content: Predict },
 ]
 
 const bands = ['All opponents', 'Within 100 points', 'Stronger (+100)', 'Lower (−100)']
@@ -36,7 +40,7 @@ function Dashboard({ data }: { data: Archive }) {
     const delta = gap(g)
     return !band || delta != null && (band === 1 ? Math.abs(delta) <= 100 : band === 2 ? delta > 100 : delta < -100)
   })
-  const report: Report = { player: data.player, games, archive: data.games, speed: data.speed, group: bands[band] }
+  const report: Report = { player: data.player, demo: data.demo, games, archive: data.games, speed: data.speed, group: bands[band] }
   const stats = [
     ['Games', games.length], ['Win rate', rate(winRate(games))], ['Your avg.', rating(games)],
     ['Opp. avg.', rating(games, true)], ['Analyzed', games.filter(g => g.analyzed).length],
