@@ -1,0 +1,55 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { replay, type ExportGame } from './game.ts'
+import { dna, heat, profile, similarity } from './style.ts'
+import { halfHour, loss, progress, sessions, timeStats } from './trends.ts'
+
+const raw: ExportGame = {
+  id: 'sample', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5', speed: 'blitz', variant: 'standard',
+  clock: { initial: 180, increment: 2 }, clocks: [18000, 18000, 17800, 14200, 15400, 14400],
+  players: { white: { user: { id: 'riley' } }, black: { user: { id: 'alex' } } },
+  winner: 'white', status: 'resign', createdAt: 1000, lastMoveAt: 2000,
+  analysis: [{ eval: -320 }, { eval: 100, judgment: { name: 'Blunder' } }, { eval: 0 }, { eval: 330 }],
+}
+
+test('scores moves from the selected side and subtracts increments from clock gains', () => {
+  const black = replay(raw, 'Alex')!
+  assert.equal(black.us[0].cp, -100)
+  assert.equal(black.us[0].drop, 420)
+  assert.deepEqual(black.us.map(m => m.spent), [undefined, 40, 0])
+  assert.deepEqual([timeStats([black]).long, timeStats([black]).snap], [1, 1])
+  assert.equal(loss(black).reason, 'Winning advantage lost')
+  assert.equal(loss(black).move.ply, 2)
+  assert.equal(loss({ ...black, status: 'outoftime' }).reason, 'Flag fell')
+  assert.equal(progress([black])[0].value, 1)
+  assert.equal(progress([replay(raw, 'riley')!])[0].value, 0)
+  assert.equal(replay(raw, 'someone'), undefined)
+})
+
+test('missing evaluations and clocks stay unknown even in small samples', () => {
+  const g = replay({ ...raw, analysis: [], clocks: [] }, 'alex')!
+  assert.equal(loss(g).reason, 'No clear evaluation swing')
+  assert.equal(dna([g]).traits[3].score, undefined)
+  assert.equal(progress([g])[0].value, undefined)
+  assert.equal(sessions([g], [g])[0].thinking, undefined)
+  assert.deepEqual(heat([g], 'n', 'moves'), { c6: 1 })
+  assert.equal(similarity(profile([g]), profile([{ ...g, rating: 2500 }])), 100)
+})
+
+test('session breaks and intervening unselected wins reset the streak', () => {
+  const loss = replay(raw, 'alex')!
+  const games = [0, 1, 2, 3, 4, 5].map(i => ({
+    ...loss, start: 1000 + i * 2000 + (i === 5 ? halfHour : 0), end: 2000 + i * 2000 + (i === 5 ? halfHour : 0),
+  }))
+  games[2].result = 'win'
+  const archive = games.reverse()
+  const rows = sessions(archive, archive.filter(g => g.result === 'loss'))
+  assert.deepEqual(rows.map(r => r.games.length), [5, 1, 1, 2, 0, 0, 0, 1])
+})
+
+test('identifies a knight fork after a mistake at the exact position', () => {
+  const moves = 'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7'
+  const g = replay({ ...raw, moves, analysis: Array.from({ length: 8 }, (_, i) => i === 7 ? { judgment: { name: 'Mistake' } } : {}) }, 'alex')!
+  assert.ok(g.us[3].themes.includes('Knight fork'))
+  assert.match(g.us[3].fen, / b /)
+})
