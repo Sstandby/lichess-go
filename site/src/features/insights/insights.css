@@ -105,3 +105,35 @@
   .ins-readings > div { padding: 12px; }
   .ins-list span:nth-child(2) { max-width: 14ch; }
 }
+.ins-panel .ins-callout { border-left: 2px solid var(--accent); background: var(--wash); padding: 14px 18px; margin: 18px 0; border-radius: 0 6px 6px 0; }
+.ins-callout b { font-weight: 580; color: var(--text); }
+.ins-row { border-bottom: 1px solid var(--line); }
+.ins-row summary { display: grid; align-items: center; gap: 10px; grid-template-columns: 17px minmax(0, 1.6fr) 1fr 35px 44px; padding: 16px 0; }
+.ins-row summary svg { color: var(--muted); }
+.ins-row[open] summary svg { transform: rotate(90deg); color: var(--accent); }
+.ins-row summary small, .ins-row summary b, .ins-match b { text-align: right; font: 500 13px var(--mono); }
+.ins-row[open] { padding-bottom: 16px; }
+.ins-scroll { overflow-x: auto; margin: 18px 0; }
+.ins-scroll table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ins-scroll thead th { font-size: 12px; color: var(--muted); }
+.ins-scroll th, .ins-scroll td { border-bottom: 1px solid var(--line); padding: 14px 10px; text-align: right; white-space: nowrap; }
+.ins-scroll th { font-weight: 500; }
+.ins-scroll th:first-child { text-align: left; padding-left: 0; }
+.ins-scroll tbody tr:hover { background: var(--wash); }
+.ins-scroll td small { display: block; font-size: 11px; }
+.ins-scroll .ins-meter { height: 3px; margin-top: 3px; }
+.ins-panel .positive { color: var(--good); }
+.ins-panel .negative { color: var(--bad); }
+.ins-match { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.ins-match button { display: grid; grid-template-columns: minmax(108px, 1fr) minmax(30px, .5fr) 40px; gap: 12px; text-align: left; padding: 12px 10px; width: 100%; border-radius: 5px; }
+.ins-match button:hover { background: var(--surface); }
+.ins-match button[aria-pressed=true] { background: var(--selection); color: var(--selected); }
+.ins-match section { background: var(--surface); padding: 16px 20px; border-radius: 10px; }
+.ins-match section div { display: grid; grid-template-columns: 1fr 42px 42px; gap: 6px; text-align: right; color: var(--soft); margin: 12px 0; font-size: 13px; }
+.ins-match section strong { color: var(--accent); font-weight: 550; }
+.ins-match section div span:first-child { text-align: left; }
+@container (max-width: 575px) {
+  .ins-match { grid-template-columns: 1fr; }
+  .ins-row summary { grid-template-columns: 15px 1fr 36px 44px; gap: 6px; }
+  .ins-row .ins-meter { display: none; }
+}

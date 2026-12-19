@@ -1,3 +1,5 @@
+import { Losses, Tilt, Growth, Nemesis, Masters } from './Findings'
+import { ChartSpline, Crown, Flag, Swords, TrendingDown } from 'lucide-preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { AtSign, ChartNoAxesCombined, ChevronDown, Dna, LoaderCircle, Search, X } from 'lucide-preact'
 import { username } from '../../lichess/username'
@@ -12,6 +14,11 @@ import './insights.css'
 
 const panels = [
   { id: 'dna', name: 'Chess DNA', Icon: Dna, Content: DNA },
+  { id: 'losses', name: 'Turning points', Icon: Flag, Content: Losses },
+  { id: 'tilt', name: 'Tilt detector', Icon: TrendingDown, Content: Tilt },
+  { id: 'nemesis', name: 'Your nemesis', Icon: Swords, Content: Nemesis },
+  { id: 'masters', name: 'GM match', Icon: Crown, Content: Masters },
+  { id: 'growth', name: 'Progress', Icon: ChartSpline, Content: Growth },
 ]
 
 const bands = ['All opponents', 'Within 100 points', 'Stronger (+100)', 'Lower (−100)']
