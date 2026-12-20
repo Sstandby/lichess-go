@@ -46,3 +46,9 @@ export function scoreLabel(line: Line) {
   if (line.unit === 'mate') return (line.score > 0 ? 'M' : '−M') + Math.abs(line.score)
   return (line.score > 0 ? '+' : '') + (line.score / 100).toFixed(2)
 }
+
+export type Reviews = Map<string, Review>
+
+export function brilliantGames(games: { sacrifices: Sacrifice[] }[], reviews: Reviews) {
+  return games.filter(g => g.sacrifices.some(m => reviews.get(keyOf(m))?.verdict === 'Brilliant')).length
+}

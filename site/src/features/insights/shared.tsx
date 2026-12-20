@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { ArrowUpRight } from 'lucide-preact'
 import { gameURL, type GameInfo, type MoveLabel, label } from './game'
+import type { Reviews } from './brilliance/analysis'
 import type { Summary } from './summary'
 import { mean } from './style'
 
@@ -12,6 +13,8 @@ export interface Report {
   archive: Summary[]
   speed: string
   group: string
+  reviews: Reviews
+  show: (view: string) => void
 }
 
 export const fmt = (n?: number, suffix = '', decimals = 1) => n == null ? '—' : n.toFixed(decimals) + suffix

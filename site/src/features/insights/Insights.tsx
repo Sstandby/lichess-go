@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import {
-  AtSign, ChartNoAxesCombined, ChartSpline, ChevronDown, Crosshair, Crown, Dna, Flag, GitBranch, Grid3X3,
+  AtSign, ChartNoAxesCombined, ChartSpline, ChevronDown, Crosshair, Crown, Dna, Flag, Gem, GitBranch, Grid3X3,
   History, Infinity as Unlimited, LoaderCircle, Search, Swords, Timer, TrendingDown, X,
 } from 'lucide-preact'
 import { Clock } from './Clock'
@@ -15,11 +15,14 @@ import { gameLimit, limits, loadArchive, sample, type Archive, type Progress, ty
 import { day, rating, type Report } from './shared'
 import { gap, speeds } from './game'
 import { rate, winRate } from './style'
+import { BrilliantMoves } from './brilliance/BrilliantMoves'
+import type { Reviews } from './brilliance/analysis'
 import { DNA } from './DNA'
 import './insights.css'
 
 const panels = [
   { id: 'dna', name: 'Chess DNA', Icon: Dna, Content: DNA },
+  { id: 'brilliants', name: 'Brilliant moves', Icon: Gem, Content: BrilliantMoves },
   { id: 'openings', name: 'Opening DNA', Icon: GitBranch, Content: Repertoire },
   { id: 'losses', name: 'Turning points', Icon: Flag, Content: Losses },
   { id: 'tilt', name: 'Tilt detector', Icon: TrendingDown, Content: Tilt },
@@ -74,7 +77,8 @@ function Dashboard({ data }: { data: Archive }) {
     const delta = gap(g)
     return delta != null && (band === 1 ? Math.abs(delta) <= 100 : band === 2 ? delta > 100 : delta < -100)
   }), [archive, band])
-  const report: Report = { player: data.player, demo: data.demo, all: data.limit === 'all', games, archive, speed, group: bands[band] }
+  const reviews = useMemo<Reviews>(() => new Map(), [data])
+  const report: Report = { reviews, show, player: data.player, demo: data.demo, all: data.limit === 'all', games, archive, speed, group: bands[band] }
   const stats = useMemo(() => [
     ['Games', games.length], ['Win rate', rate(winRate(games))], ['Your avg.', rating(games)],
     ['Opp. avg.', rating(games, true)], ['Analyzed', games.filter(g => g.analyzed).length],

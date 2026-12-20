@@ -11,6 +11,7 @@ interface BoardProps {
   initialStep?: number
   playback?: { step: number, goTo: (step: number) => void }
   lastMove?: string
+  annotation?: string
   interaction?: {
     selected?: Square
     targets: Square[]
@@ -22,7 +23,7 @@ interface BoardProps {
 const pieces = { p: 'pawn', b: 'bishop', k: 'king', n: 'knight', r: 'rook', q: 'queen' }
 
 export function Board({ moves, title, start = DEFAULT_POSITION, initialStep = moves.length,
-  lastMove, orientation, interaction, playback }: BoardProps) {
+  lastMove, annotation, orientation, interaction, playback }: BoardProps) {
   const [localStep, setStep] = useState(initialStep)
   const step = playback?.step ?? localStep
   const goTo = playback?.goTo ?? setStep
@@ -60,6 +61,7 @@ export function Board({ moves, title, start = DEFAULT_POSITION, initialStep = mo
         const content = <>
           {index % 8 === 0 && <span class="rank" aria-hidden="true">{rank}</span>}
           {index >= 56 && <span class="file" aria-hidden="true">{file}</span>}
+          {annotation && last?.to === square && <span class="board-mark">{annotation}</span>}
           {piece && <img src={`./pieces/gioco/${piece.color}${piece.type.toUpperCase()}.svg`} draggable={false} alt="" />}
         </>
         if (!interaction) return <div class={classes} key={square}>{content}</div>

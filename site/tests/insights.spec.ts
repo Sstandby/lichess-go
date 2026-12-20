@@ -11,7 +11,7 @@ const game = {
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
-test('all eleven sample reports fit a phone and run without a Lichess request', async ({ page }) => {
+test('all sample reports fit a phone and run without a Lichess request', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
   const requests: string[] = []
   await page.route(/https:\/\/(explorer\.)?lichess\.org\//, route => {
@@ -22,7 +22,7 @@ test('all eleven sample reports fit a phone and run without a Lichess request', 
   await expect(page.locator('.ins-summary')).toContainText('Sample archive', { timeout: 20000 })
   await expect(page.locator('.ins-kpi')).toContainText('200')
   const reports = page.getByRole('group', { name: 'Insight reports' }).getByRole('button')
-  await expect(reports).toHaveCount(11)
+  await expect(reports).toHaveCount(12)
   for (const report of await reports.all()) {
     await report.click()
     await expect(report).toHaveAttribute('aria-pressed', 'true')
@@ -235,4 +235,26 @@ test('the full history guide opens both controls without exporting a player auto
   await expect(page.locator('.ins-summary')).toContainText('Sample archive', { timeout: 15000 })
   await expect(page).toHaveURL(/speed=all&limit=all/)
   expect(requests).toEqual([])
+})
+
+test('Stockfish checks an actual sacrifice and replays the game and both engine choices', async ({ page }) => {
+  await page.goto('./#insights?view=brilliants')
+  await button(page, 'Check move').click()
+  await expect(page.locator('.board-mark')).toHaveText('!!', { timeout: 20000 })
+  await expect(page.locator('.brilliant-replay h3')).toHaveText('18. Bxb7+!!')
+  await expect(page.getByRole('link', { name: 'Open game', exact: true })).toHaveAttribute('href', 'https://lichess.org/9Qtj3lw7/white#35')
+  await button(page, 'Next move').click()
+  await expect(page.locator('.playback')).toContainText('18... Nxb7')
+  await expect(page.locator('.board-mark')).toHaveCount(0)
+  await page.getByRole('button', { name: /Next best/ }).click()
+  await expect(page.locator('.playback')).toContainText('18. Qc3')
+  await page.getByRole('button', { name: /^Best/ }).click()
+  await expect(page.locator('.board-mark')).toHaveText('!!')
+  await page.getByRole('button', { name: /Scan remaining/ }).click()
+  await button(page, 'Stop scan').click()
+  await expect(page.getByRole('button', { name: /Scan remaining/ })).toBeVisible()
+  await button(page, 'Chess DNA').click()
+  await button(page, 'Brilliant moves').click()
+  await expect(page.locator('.board-mark')).toHaveText('!!')
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })

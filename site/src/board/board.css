@@ -46,3 +46,8 @@
   border-radius: 50%;
 }
 .square-control[data-capture=true]::after { inset: 3%; background: none; border: 1.1cqi solid #153c4388; }
+.board-mark {
+  position: absolute; z-index: 1; top: -4%; right: -5%; width: 47%; aspect-ratio: 1;
+  display: grid; place-items: center; border-radius: 50%; background: #006e64;
+  color: white; font: italic 820 3.7cqi/1 Geist, sans-serif; box-shadow: 0 0 0 1.5px white;
+}
