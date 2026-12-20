@@ -2,6 +2,8 @@ import { ArrowRight, Download } from 'lucide-preact'
 import { dna, rate } from './style'
 import { saveCard } from './card'
 import { Meter, type Report } from './shared'
+import { evidence } from './personality/styles'
+import { minimumSacrifices } from './brilliance/analysis'
 
 function Radar({ traits }: { traits: ReturnType<typeof dna>['traits'] }) {
   function point(i: number, distance: number) {
@@ -35,7 +37,7 @@ export function DNA(report: Report) {
       <div>
         <div class="ins-kicker">Chess DNA</div>
         <h2>{role?.name ?? 'Mixed style'}</h2>
-        <p>{role ? `You ${role.rule} ${role.n} out of ${role.d} times in this sample.`
+        <p>{role ? `You ${role.rule} in ${evidence(role)}.`
           : 'No single pattern stands out yet. Try a larger sample to see which habits persist.'}</p>
         <div class="dna-actions">
           <button class="secondary" onClick={() => saveCard(report)}><Download />Save card</button>
@@ -57,8 +59,8 @@ export function DNA(report: Report) {
       <p>Gambler 8% material offers with check · Survivor 25% saves from −3 · Speedrunner 50% instant moves
         with time to spare · Architect 20% quiet first ten moves · Fortress 45% saves from −1 ·
         Assassin 28% wins with a checking capture.</p>
-      <p>Sons of Tal takes priority when local analysis confirms brilliant sacrifices in at least two games
-        and at least 1% of the selected games. Run the scan in Brilliant moves to check your sacrifices.</p>
+      <p>Scan all accepted sacrifices in Brilliant moves. With at least {minimumSacrifices} checks, your advantage
+        and blunder rates can override the base style. See Chess personality for the breakdown.</p>
     </details>
   </>
 }

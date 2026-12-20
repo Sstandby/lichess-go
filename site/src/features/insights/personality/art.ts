@@ -80,7 +80,9 @@ export async function savePersonality(player: string, name: Design, sample: stri
   ctx.font = '550 32px Geist, sans-serif'
   ctx.fillText('@' + player, 60, 185, 510)
   ctx.font = '720 75px Geist, sans-serif'
-  ctx.fillText(name, 56, 274, 530)
+  const titleWidth = ctx.measureText(name).width
+  if (titleWidth > 530) ctx.font = `720 ${Math.floor(75 * 530 / titleWidth)}px Geist, sans-serif`
+  ctx.fillText(name, 56, 274)
   ctx.font = '450 29px Geist, sans-serif'
   let line = '', y = 336
   for (const word of description.split(' ')) {

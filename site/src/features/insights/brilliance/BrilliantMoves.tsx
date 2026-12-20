@@ -5,7 +5,7 @@ import { Board } from '../../../board/Board'
 import { gameURL, label, pieces } from '../game'
 import { day, type Report } from '../shared'
 import { analyzeSacrifices, depth } from '../engine'
-import { blunderDrop, groupSacrifices, keyOf, reviewSacrifice, scoreLabel, talGoal, type Review, type Sacrifice } from './analysis'
+import { blunderDrop, groupSacrifices, keyOf, reviewSacrifice, sacrificeReport, scoreLabel, type Review, type Sacrifice } from './analysis'
 import './brilliance.css'
 
 const filters = [
@@ -82,12 +82,11 @@ export function BrilliantMoves({ games, reviews, show }: Report) {
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
   const groups = groupSacrifices(candidates, reviews)
-  const earned = new Set(groups.brilliant.map(m => m.id)).size >= talGoal(games.length)
+  const { role, checked } = sacrificeReport(groups)
   const { remaining } = groups
   const list = groups[filter]
   const current = list.find(m => keyOf(m) === selected) ?? list[0]
   const pageSize = 6
-  const checked = candidates.length - remaining.length
 
   async function scan(queue: Sacrifice[]) {
     if (controller.current || !queue.length) return
@@ -126,7 +125,7 @@ export function BrilliantMoves({ games, reviews, show }: Report) {
     </div>
     <p>Find sacrifices that stand up to Stockfish’s best defense. Analysis runs on this device.</p>
     <button class="brilliant-link" onClick={() => show('personality')}>
-      <Gem />{earned ? 'Sons of Tal earned · ' : ''}View chess personality <ArrowUpRight />
+      <Gem />{role && `${role.name} earned · `}View chess personality <ArrowUpRight />
     </button>
     {error && <p role="alert">{error}</p>}
     {!current ? <p class="ins-callout">No qualifying sacrifices in {games.length} games. Try a larger archive or another time control.</p>

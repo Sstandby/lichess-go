@@ -59,8 +59,6 @@ export function scoreLabel(line: Line) {
   return (line.score > 0 ? '+' : '') + (line.score / 100).toFixed(2)
 }
 
-export const talGoal = (games: number) => Math.max(2, Math.ceil(games / 100))
-
 export type Reviews = Map<string, Review>
 
 export function groupSacrifices(candidates: Sacrifice[], reviews: Reviews) {
@@ -77,6 +75,20 @@ export function groupSacrifices(candidates: Sacrifice[], reviews: Reviews) {
   return { all: candidates, brilliant, advantage, blunder, remaining }
 }
 
-export function brilliantGames(games: { sacrifices: Sacrifice[] }[], reviews: Reviews) {
-  return games.filter(g => g.sacrifices.some(m => reviews.get(keyOf(m))?.verdict === 'Brilliant')).length
+export const minimumSacrifices = 8
+
+export function sacrificeReport(groups: ReturnType<typeof groupSacrifices>) {
+  const total = groups.all.length
+  const checked = total - groups.remaining.length
+  const eligible = checked === total && checked >= minimumSacrifices
+  const tal = {
+    name: 'Sons of Tal', n: groups.advantage.length, d: checked, threshold: 25,
+    rule: 'had an advantage against the best defense',
+  } as const
+  const blunderfather = {
+    name: 'The Blunderfather', n: groups.blunder.length, d: checked, threshold: 50,
+    rule: `lost at least ${blunderDrop} percentage points in estimated winning chances`,
+  } as const
+  const role = eligible ? [blunderfather, tal].find(r => 100 * r.n >= r.threshold * checked) : undefined
+  return { total, checked, role, patterns: [tal, blunderfather] }
 }

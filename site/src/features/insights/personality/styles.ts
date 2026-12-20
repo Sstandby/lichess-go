@@ -1,12 +1,16 @@
 import type { dna } from '../style.ts'
 
-export type Role = ReturnType<typeof dna>['roles'][number]
+export type Role = NonNullable<ReturnType<typeof dna>['role']>
 type Theme = { piece: string, paper: string, ink: string, description: string }
 
 export const designs: Record<Role['name'] | 'Mixed style', Theme> = {
   'Sons of Tal': {
     piece: 'N', paper: '#ffb17f', ink: '#431c23',
     description: 'You see a way through the defense where others see a hanging piece.',
+  },
+  'The Blunderfather': {
+    piece: 'K', paper: '#ff9987', ink: '#49182d',
+    description: 'You keep making offers your opponents can’t refuse.',
   },
   'The Survivor': {
     piece: 'K', paper: '#94e1cf', ink: '#103235',
@@ -38,10 +42,24 @@ export const designs: Record<Role['name'] | 'Mixed style', Theme> = {
   },
 }
 
-export const evidence = (role: Role) => `${role.n} of ${role.d} ${role.name === 'The Speedrunner' ? 'moves' : 'games'}`
+export function evidence(role: Role) {
+  const unit = role.name === 'Sons of Tal' || role.name === 'The Blunderfather' ? 'sacrifices'
+    : role.name === 'The Speedrunner' ? 'moves' : 'games'
+  return `${role.n} of ${role.d} ${unit}`
+}
+
+export function sacrificeRate({ n, d, threshold }: Role) {
+  if (!d) return '—'
+  const percent = 100 * n / d
+  const rounded = +percent.toFixed(1)
+  if (percent < threshold && rounded === threshold) return '<' + threshold + '%'
+  if (n && !rounded) return '<0.1%'
+  return rounded + '%'
+}
 
 export const captions: Record<Role['name'], string> = {
-  'Sons of Tal': 'Brilliant sacrifices',
+  'Sons of Tal': 'Advantage',
+  'The Blunderfather': 'Blunders',
   'The Survivor': 'Games saved from −3',
   'The Gambler': 'Sacrifices with check',
   'The Speedrunner': 'Instant moves',

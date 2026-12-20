@@ -6,6 +6,7 @@ import { parseLine, type Line } from '../engine.ts'
 import { replay, type ExportGame } from '../game.ts'
 import { summarize } from '../summary.ts'
 import { dna } from '../style.ts'
+import { sacrificeRate } from '../personality/styles.ts'
 import { keyOf, reviewSacrifice, sacrifices, verdict, type Reviews } from './analysis.ts'
 
 const games: ExportGame[] = JSON.parse(gunzipSync(readFileSync(new URL('../thibault.json.gz', import.meta.url))).toString())
@@ -78,24 +79,53 @@ test('blunders measure lost winning chances even if the player is still ahead', 
   assert.equal(review(line(4, 'd3c3', 'mate'), line(6, 'a6b7', 'mate')).outcome, 'advantage')
 })
 
-test('Sons of Tal counts games once and only includes verified moves in the current selection', () => {
-  const first = summarize(sample('9Qtj3lw7'))
-  const second = summarize(sample('XGmiiran'))
-  const move = first.sacrifices[0]
-  const extra = { ...move, ply: move.ply + 2 }
-  const oneGame = { ...first, sacrifices: [move, extra] }
+function archive(advantages: number, blunders: number, total: number) {
+  const game = summarize(sample('9Qtj3lw7'))
+  const [move] = game.sacrifices
+  const sacrifices = Array.from({ length: total }, (_, i) => ({ ...move, ply: move.ply + 2 * i }))
   const reviews: Reviews = new Map()
-  const games = [oneGame, second]
-  assert.equal(dna(games, reviews).roles[0].earned, false)
-  const played = line(482, move.uci)
-  const brilliant = reviewSacrifice({ lines: [played, line(260, 'd3c3')], played })
-  for (const m of oneGame.sacrifices) reviews.set(keyOf(m), brilliant)
-  assert.equal(dna(games, reviews).roles[0].n, 1)
-  assert.equal(dna(games, reviews).roles[0].earned, false)
-  reviews.set(keyOf(second.sacrifices[0]), brilliant)
-  assert.equal(dna(games, reviews).role?.name, 'Sons of Tal')
-  assert.equal(dna([first], reviews).roles[0].earned, false)
-  const others = Array.from({ length: 199 }, (_, i) => ({ ...first, id: 'other-' + i, sacrifices: [] }))
-  assert.equal(dna([...games, ...others.slice(1)], reviews).role?.name, 'Sons of Tal')
-  assert.equal(dna([...games, ...others], reviews).roles[0].earned, false)
+  sacrifices.forEach((m, i) => {
+    const played = line(i < advantages ? 150 : i < advantages + blunders ? -500 : 0, move.uci)
+    reviews.set(keyOf(m), reviewSacrifice({ lines: [line(160, 'd3c3'), played], played }))
+  })
+  return { games: [{ ...game, sacrifices }], reviews }
+}
+
+test('Sons of Tal counts every accepted sacrifice, including multiple moves in the same game', () => {
+  const { games, reviews } = archive(2, 0, 8)
+  const other = summarize(sample('XGmiiran'))
+  const role = dna(games, reviews).role
+  assert.equal(role?.name, 'Sons of Tal')
+  assert.equal(role?.n, 2)
+  assert.equal(role?.d, 8)
+  assert.equal(dna([...games, { ...other, sacrifices: [] }], reviews).role?.name, 'Sons of Tal')
+  const partial = dna([...games, other], reviews)
+  assert.equal(partial.sacrifices.checked, 8)
+  assert.equal(partial.sacrifices.total, 9)
+  assert.equal(partial.sacrifices.role, undefined)
+  assert.equal(dna([other], reviews).sacrifices.checked, 0)
+})
+
+test('sacrifice styles require eight checks and exact thresholds, with blunders taking priority', () => {
+  function style(advantage: number, blunders: number, total: number) {
+    const { games, reviews } = archive(advantage, blunders, total)
+    return dna(games, reviews).sacrifices.role?.name
+  }
+  assert.equal(style(0, 0, 0), undefined)
+  assert.equal(style(7, 0, 7), undefined)
+  assert.equal(style(0, 7, 7), undefined)
+  assert.equal(style(2, 4, 9), undefined)
+  assert.equal(style(2, 3, 8), 'Sons of Tal')
+  assert.equal(style(0, 4, 8), 'The Blunderfather')
+  assert.equal(style(2, 4, 8), 'The Blunderfather')
+  assert.equal(style(249, 0, 1000), undefined)
+})
+
+test('a rounded display value never claims the player reached a threshold early', () => {
+  const { games, reviews } = archive(2, 0, 8)
+  const [tal, blunders] = dna(games, reviews).sacrifices.patterns
+  assert.equal(sacrificeRate(tal), '25%')
+  assert.equal(sacrificeRate(blunders), '0%')
+  assert.equal(sacrificeRate({ ...tal, n: 2499, d: 10000 }), '<25%')
+  assert.equal(sacrificeRate({ ...blunders, n: 4999, d: 10000 }), '<50%')
 })

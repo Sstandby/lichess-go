@@ -1,4 +1,4 @@
-import { brilliantGames, talGoal, type Reviews } from './brilliance/analysis.ts'
+import { groupSacrifices, sacrificeReport, type Reviews } from './brilliance/analysis.ts'
 import type { Summary } from './summary.ts'
 import { type Game, type GameInfo, type Ply, type Piece, pieces } from './game.ts'
 
@@ -69,7 +69,7 @@ export function tendencies(g: Game, row: Style) {
   }
 }
 
-export function dna(games: Summary[], reviews?: Reviews) {
+export function dna(games: Summary[], reviews: Reviews = new Map()) {
   const ahead = games.filter(g => g.ahead)
   const behind = games.filter(g => g.behind)
   const timed = games.filter(g => g.timed)
@@ -91,9 +91,8 @@ export function dna(games: Summary[], reviews?: Reviews) {
   const offers = games.filter(g => g.style['Material offers']).length
   const closed = early.filter(g => g.style['Quiet center']).length
   const tactical = games.filter(g => g.traits.tactical && g.result === 'win').length
-  const brilliant = reviews ? brilliantGames(games, reviews) : 0
+  const sacrifices = sacrificeReport(groupSacrifices(games.flatMap(g => g.sacrifices), reviews))
   const patterns = [
-    { name: 'Sons of Tal', n: brilliant, d: games.length, threshold: 1, rule: 'found a brilliant sacrifice' },
     { name: 'The Gambler', n: offers, d: games.length, threshold: 8, rule: 'gave up at least two points of material on a square and followed up with check' },
     { name: 'The Survivor', n: saved(behind), d: behind.length, threshold: 25, rule: 'saved a game after falling to −3.00 or worse' },
     { name: 'The Speedrunner', n: instant, d: fast, threshold: 50, rule: 'used at most a second with over half the initial clock left' },
@@ -102,15 +101,14 @@ export function dna(games: Summary[], reviews?: Reviews) {
     { name: 'The Assassin', n: tactical, d: games.length, threshold: 28, rule: 'won a game with a checking capture' },
   ] as const
   const roles = patterns.map(pattern => {
-    const { name, n, d, threshold } = pattern
-    const goal = name === 'Sons of Tal' ? talGoal(d) : Math.max(2, Math.ceil(d * threshold / 100))
-    const eligible = name === 'Sons of Tal' || d >= 5
+    const { n, d, threshold } = pattern
+    const goal = Math.max(2, Math.ceil(d * threshold / 100))
+    const eligible = d >= 5
     return { ...pattern, goal, eligible, earned: eligible && n >= goal }
   })
-  const tal = roles[0]
-  const role = tal.earned ? tal : roles.filter(r => r.earned)
+  const role = sacrifices.role ?? roles.filter(r => r.earned)
     .sort((a, b) => b.n / b.d / b.threshold - a.n / a.d / a.threshold)[0]
-  return { role, roles, traits: traits.map(([name, n, d, rule]) => ({ name, n, d, rule, score: pct(n, d) })) }
+  return { role, roles, sacrifices, traits: traits.map(([name, n, d, rule]) => ({ name, n, d, rule, score: pct(n, d) })) }
 }
 
 export function pieceActivity(g: Game) {

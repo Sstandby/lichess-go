@@ -2,28 +2,59 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { ArrowRight, Check, ChevronRight, Download, Gem } from 'lucide-preact'
 import type { Report } from '../shared'
 import { dna } from '../style'
-import { keyOf } from '../brilliance/analysis'
+import { blunderDrop, minimumSacrifices } from '../brilliance/analysis'
 import { drawPiece, savePersonality } from './art'
-import { designs, evidence, captions } from './styles'
+import { designs, evidence, captions, sacrificeRate } from './styles'
 import './personality.css'
 
+function SacrificeStats({ stats, show }: { stats: ReturnType<typeof dna>['sacrifices'], show: Report['show'] }) {
+  const { total, checked, role, patterns } = stats
+  const remaining = total - checked
+  return <section class="sacrifice-stats" aria-label="Sacrifice outcomes">
+    <div class="ins-heading">
+      <h3>Sacrifices <small>{total ? `${checked} / ${total} checked` : 'No candidates'}</small></h3>
+      <button class="secondary" onClick={() => show('brilliants')}>
+        <Gem />{remaining ? 'Check sacrifices' : total ? 'Review moves' : 'View criteria'}<ArrowRight />
+      </button>
+    </div>
+    <div class="sacrifice-rates">
+      {patterns.map(pattern => {
+        const { name, n, threshold } = pattern
+        const design = designs[name]
+        const percent = checked ? 100 * n / checked : 0
+        const tal = name === 'Sons of Tal'
+        return <div key={name} class={tal ? 'tal-rate' : 'blunder-rate'}>
+          <div class="sacrifice-heading">
+            <img src={`./pieces/gioco/w${design.piece}.svg`} style={{ background: design.paper }} alt="" />
+            <b>{name}</b>
+            {role === pattern && <Check aria-label="Earned" />}
+            <strong>{sacrificeRate(pattern)}</strong>
+          </div>
+          <div class="sacrifice-meter" aria-hidden="true">
+            <i style={{ width: percent + '%' }} /><span style={{ left: threshold + '%' }} />
+          </div>
+          <div class="sacrifice-label">
+            <span>{captions[name]}{checked > 0 && ` · ${n} of ${checked}`}</span>
+            <small>≥ {threshold}%</small>
+          </div>
+        </div>
+      })}
+    </div>
+    <p>{total < minimumSacrifices ? `These styles need at least ${minimumSacrifices} accepted sacrifices. Try a larger selection.`
+      : remaining ? `Check all ${total} sacrifices to see if either style fits.${checked ? ' Rates include only checked moves.' : ''}`
+      : role ? `${role.name} earned. Review the moves to see how each sacrifice played out.`
+      : 'Neither threshold was reached. Your playing style comes from the patterns below.'}</p>
+  </section>
+}
+
 export function Personality({ player, games, speed, group, reviews, show }: Report) {
-  const { role, roles } = useMemo(() => dna(games, reviews), [games, reviews])
-  const [tal, ...patterns] = roles
+  const { role, roles, sacrifices } = useMemo(() => dna(games, reviews), [games, reviews])
   const name = role?.name ?? 'Mixed style'
   const design = designs[name]
   const art = useRef<HTMLCanvasElement>(null)
   const [error, setError] = useState(false)
   const [pending, setPending] = useState(false)
   const sample = `${games.length} ${speed === 'all' ? 'standard' : speed} games · ${group}`
-  const { total, unchecked } = useMemo(() => {
-    let total = 0, unchecked = 0
-    for (const game of games) for (const move of game.sacrifices) {
-      total++
-      if (!reviews.has(keyOf(move))) unchecked++
-    }
-    return { total, unchecked }
-  }, [games, reviews])
 
   useEffect(() => {
     void drawPiece(art.current!, name).catch(() => setError(true))
@@ -33,7 +64,9 @@ export function Personality({ player, games, speed, group, reviews, show }: Repo
     setPending(true)
     setError(false)
     try {
-      await savePersonality(player, name, sample, role ? captions[role.name] + ' · ' + evidence(role) : '')
+      const rate = sacrifices.role ? sacrificeRate(sacrifices.role) + ' ' : ''
+      const detail = role ? rate + captions[role.name] + ' · ' + evidence(role) : ''
+      await savePersonality(player, name, sample, detail)
     } catch {
       setError(true)
     } finally {
@@ -49,7 +82,7 @@ export function Personality({ player, games, speed, group, reviews, show }: Repo
     <div class="personality-art" style={{ color: design.ink, backgroundColor: design.paper }}>
       <div>
         <span>@{player}</span>
-        <h3>{name}</h3>
+        <h3 class={name === 'The Blunderfather' ? 'long-title' : ''}>{name}</h3>
         <p>{design.description}</p>
         <small>{sample}</small>
       </div>
@@ -57,22 +90,10 @@ export function Personality({ player, games, speed, group, reviews, show }: Repo
     </div>
     {error && <p role="alert">Could not load the card artwork. Check your connection and try again.</p>}
     {role && <p class="personality-evidence">You {role.rule} in <b>{evidence(role)}</b>.</p>}
-    <div class="tal-progress">
-      <div class="tal-icon" aria-hidden="true">!!</div>
-      <div>
-        <h3>Sons of Tal {tal.earned && <span><Check />Earned</span>}</h3>
-        <p>Inspired by Mikhail Tal. {tal.earned
-          ? `You found brilliant sacrifices in ${tal.n} different games.`
-          : `Find brilliant sacrifices in at least ${tal.goal} games in this selection.`}</p>
-        <small>{tal.earned ? 'Goal reached' : `${tal.n} / ${tal.goal} games`} · {unchecked ? `${unchecked} left to check` : total ? 'Scan complete' : 'No candidates'}</small>
-      </div>
-      <button class="secondary" onClick={() => show('brilliants')}>
-        <Gem />{unchecked ? 'Check sacrifices' : total ? 'Review moves' : 'View criteria'}<ArrowRight />
-      </button>
-    </div>
+    <SacrificeStats stats={sacrifices} show={show} />
     <div class="ins-heading"><h3>Playing styles</h3><small>Expand a style to see its rule</small></div>
     <div class="pattern-list">
-      {patterns.map(r => <details key={r.name}>
+      {roles.map(r => <details key={r.name}>
         <summary>
           <ChevronRight /><b>{r.name}</b>
           <span>{r.d ? evidence(r) : 'No data'}</span>
@@ -88,8 +109,12 @@ export function Personality({ player, games, speed, group, reviews, show }: Repo
       <p>Each base style requires at least five observations and two matches.
         The style furthest above its threshold in relative terms wins.
         These labels describe the selected games and can change with your filters.</p>
-      <p>Sons of Tal takes priority once the scan finds a brilliant sacrifice in at least 1% of your games
-        and in at least two different games. Multiple brilliant moves in one game count once.</p>
+      <p>Each accepted sacrifice counts once, even if several occur in the same game.
+        Finish the scan with at least {minimumSacrifices} sacrifices for either special style to take priority.</p>
+      <p>Sons of Tal honors Mikhail Tal. A sacrifice counts toward it if Stockfish sees at least +1.00 or
+        a forced mate in your favor against best defense. The move can qualify without earning a brilliant.</p>
+      <p>If the move costs at least {blunderDrop} percentage points in estimated winning chances,
+        it counts only as a blunder. The Blunderfather takes priority if you reach both thresholds.</p>
     </details>
   </>
 }
