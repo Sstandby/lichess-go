@@ -7,7 +7,7 @@ const captured = (piece?: keyof typeof value) => piece ? value[piece] : 0
 export function sacrifices(game: Game) {
   return game.us.flatMap(move => {
     const reply = game.moves[move.ply]
-    if (!reply || reply.to !== move.to || reply.captured !== move.piece || reply.san.endsWith('#')) return []
+    if (!reply || reply.to !== move.to || reply.captured !== move.piece) return []
     const next = game.moves[move.ply + 1]
     const promotion = next?.uci[4] as keyof typeof value | undefined
     const regained = captured(move.captured) + captured(next?.captured) + (promotion ? value[promotion] - 1 : 0)
@@ -37,10 +37,22 @@ export function verdict(played: string, lines: Line[]) {
   return 'Brilliant'
 }
 
-export interface Review {
-  lines: Line[]
-  verdict: ReturnType<typeof verdict>
+function winPercent(line: Line) {
+  if (line.unit === 'mate') return line.score > 0 ? 100 : 0
+  // Lichess Win% curve, with centipawns from the mover's perspective.
+  return 100 / (1 + Math.exp(-0.00368208 * line.score))
 }
+
+export const blunderDrop = 20
+
+export function reviewSacrifice({ lines, played }: { lines: Line[], played: Line }) {
+  const drop = Math.max(0, winPercent(lines[0]) - winPercent(played))
+  const ahead = played.unit === 'mate' ? played.score > 0 : played.score >= 100
+  const outcome = drop >= blunderDrop ? 'blunder' : ahead ? 'advantage' : 'other'
+  return { lines, played, drop, outcome, verdict: verdict(played.moves[0], lines) } as const
+}
+
+export type Review = ReturnType<typeof reviewSacrifice>
 
 export function scoreLabel(line: Line) {
   if (line.unit === 'mate') return (line.score > 0 ? 'M' : '−M') + Math.abs(line.score)

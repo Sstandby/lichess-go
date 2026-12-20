@@ -4,8 +4,8 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Cpu, Gem, LoaderCircle, Square
 import { Board } from '../../../board/Board'
 import { gameURL, label, pieces } from '../game'
 import { day, type Report } from '../shared'
-import { analyzePositions, depth } from '../engine'
-import { keyOf, scoreLabel, talGoal, verdict, type Review, type Sacrifice } from './analysis'
+import { analyzeSacrifices, depth } from '../engine'
+import { keyOf, reviewSacrifice, scoreLabel, talGoal, type Review, type Sacrifice } from './analysis'
 import './brilliance.css'
 
 function Replay({ move, review, busy, scanning, check }: {
@@ -85,10 +85,10 @@ export function BrilliantMoves({ games, reviews, show }: Report) {
     setActive(keyOf(queue[0]))
     let i = 0
     try {
-      for await (const lines of analyzePositions(queue.map(m => m.fen), task.signal)) {
+      for await (const analysis of analyzeSacrifices(queue, task.signal)) {
         if (task.signal.aborted) return
         const move = queue[i++]
-        reviews.set(keyOf(move), { lines, verdict: verdict(move.uci, lines) })
+        reviews.set(keyOf(move), reviewSacrifice(analysis))
         setActive(queue[i] ? keyOf(queue[i]) : '')
       }
     } catch (error) {

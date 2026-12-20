@@ -15,7 +15,7 @@ export function parseLine(message: string) {
   return { index: Number(match[2]) - 1, line }
 }
 
-function search(worker: Worker, fen: string, mode: 'single' | 'multiple' | 'next', signal: AbortSignal) {
+function search(worker: Worker, fen: string, mode: 'single' | 'multiple' | 'next', signal: AbortSignal, onlyMove?: string) {
   return new Promise<Line[]>((resolve, reject) => {
     signal.throwIfAborted()
     const lines: Line[] = []
@@ -40,9 +40,9 @@ function search(worker: Worker, fen: string, mode: 'single' | 'multiple' | 'next
         reset()
       } else if (data === 'readyok') {
         worker.postMessage('position fen ' + fen)
-        worker.postMessage('go depth ' + depth)
+        worker.postMessage('go depth ' + depth + (onlyMove ? ' searchmoves ' + onlyMove : ''))
       } else if (data.startsWith('bestmove ')) {
-        if (!lines[0] || lines[0].moves[0] !== data.split(' ')[1])
+        if (!lines[0] || lines[0].moves[0] !== data.split(' ')[1] || (onlyMove && lines[0].moves[0] !== onlyMove))
           return finish(new Error('Stockfish returned an incomplete analysis. Try again.'))
         finish()
       } else if (data.startsWith('info depth ')) {
@@ -55,13 +55,15 @@ function search(worker: Worker, fen: string, mode: 'single' | 'multiple' | 'next
   })
 }
 
-export async function* analyzePositions(positions: Iterable<string>, signal: AbortSignal, multiple = true) {
+export async function* analyzeSacrifices(positions: Iterable<{ fen: string, uci: string }>, signal: AbortSignal) {
   signal.throwIfAborted()
   const worker = new Worker('./stockfish/stockfish-19-lite-single.js')
   try {
-    let mode: 'single' | 'multiple' | 'next' = multiple ? 'multiple' : 'single'
-    for (const fen of positions) {
-      yield await search(worker, fen, mode, signal)
+    let mode: 'multiple' | 'next' = 'multiple'
+    for (const { fen, uci } of positions) {
+      const lines = await search(worker, fen, mode, signal)
+      const played = lines.find(line => line.moves[0] === uci) ?? (await search(worker, fen, 'next', signal, uci))[0]
+      yield { lines, played }
       mode = 'next'
     }
   } finally {
@@ -70,6 +72,12 @@ export async function* analyzePositions(positions: Iterable<string>, signal: Abo
 }
 
 export async function bestMove(fen: string, signal: AbortSignal) {
-  for await (const lines of analyzePositions([fen], signal, false)) return lines[0].moves[0]
-  throw new Error('Missing position.')
+  signal.throwIfAborted()
+  const worker = new Worker('./stockfish/stockfish-19-lite-single.js')
+  try {
+    const [best] = await search(worker, fen, 'single', signal)
+    return best.moves[0]
+  } finally {
+    worker.terminate()
+  }
 }
