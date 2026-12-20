@@ -61,3 +61,68 @@ func TestArchiveRejectsInvalidFiltersBeforeRequest(t *testing.T) {
 		}
 	}
 }
+
+func TestAllGames(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		if q.Has("max") || q.Has("since") || q.Has("until") {
+			t.Errorf("unexpected bound on export %v", r.URL)
+		}
+		const record = `{"id":"%d","status":"draw","speed":"%s","variant":"standard","moves":"e4 e5"}` + "\n"
+		switch q.Get("perfType") {
+		case "ultraBullet,bullet,blitz,rapid,classical,correspondence", "blitz":
+		default:
+			t.Errorf("unexpected speeds %v", q)
+		}
+		for i := 0; i < 502; i++ {
+			fmt.Fprintf(w, record, i, "blitz")
+		}
+		fmt.Fprintf(w, record, 0, "blitz")
+		fmt.Fprintf(w, record, 502, "rapid")
+		fmt.Fprintf(w, record, 503, "unknown")
+		fmt.Fprintln(w, `{"id":"variant","status":"draw","speed":"blitz","variant":"atomic","moves":"e4"}`)
+	}))
+	defer server.Close()
+	client, err := lichess.NewClient(lichess.WithServerURL(lichess.Main, server.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for speed, want := range map[string]int{"blitz": 502, AllSpeeds: 503} {
+		count := 0
+		err := Archive(context.Background(), client, "hero", Filter{Speed: speed, All: true}, func(g lichess.GameJSON) error {
+			count++
+			return nil
+		})
+		if err != nil || count != want {
+			t.Fatalf("%s returned %d games, want %d, err %v", speed, count, want, err)
+		}
+	}
+}
+
+func TestAllGamesCancellation(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, `{"id":"one","status":"draw","speed":"rapid","variant":"standard","moves":"e4"}`)
+		w.(http.Flusher).Flush()
+		<-r.Context().Done()
+	}))
+	defer server.Close()
+	client, err := lichess.NewClient(lichess.WithServerURL(lichess.Main, server.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	err = Archive(ctx, client, "hero", Filter{Speed: "rapid", All: true}, func(lichess.GameJSON) error {
+		cancel()
+		return nil
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled stream returned %v", err)
+	}
+}
+
+func TestConflictingLimits(t *testing.T) {
+	if Archive(context.Background(), nil, "hero", Filter{Speed: "rapid", All: true, Limit: 100}, nil) == nil {
+		t.Fatal("accepted conflicting limits")
+	}
+}

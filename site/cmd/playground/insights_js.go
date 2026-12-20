@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"syscall/js"
+	"time"
 
 	lichess "github.com/Sstandby/lichess-go"
 	"github.com/Sstandby/lichess-go/examples/insights"
@@ -16,6 +17,11 @@ type filters struct {
 }
 
 func loadArchive(ctx context.Context, client *lichess.Client, player string, opts filters, progress js.Value) (int, error) {
+	if !opts.All {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, 3*time.Minute)
+		defer cancel()
+	}
 	var count int
 	if !progress.Truthy() {
 		return 0, errors.New("missing archive callback")

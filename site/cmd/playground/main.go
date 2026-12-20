@@ -21,9 +21,7 @@ import (
 func run(session *insightSession, client *lichess.Client, example, input, options string, signal, progress js.Value) (any, error) {
 	var ctx context.Context
 	var cancel context.CancelFunc
-	if example == "archive" {
-		ctx, cancel = context.WithTimeout(context.Background(), 3*time.Minute)
-	} else if example == "wins" {
+	if example == "archive" || example == "wins" {
 		ctx, cancel = context.WithCancel(context.Background())
 	} else {
 		ctx, cancel = context.WithTimeout(context.Background(), 30*time.Second)
