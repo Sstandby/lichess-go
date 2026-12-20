@@ -112,6 +112,7 @@ test('optional sign-in preserves the requested view and keeps the token out of s
   await page.route('https://lichess.org/api/games/user/**', route => {
     if (!route.request().headers().authorization) return route.fulfill({ headers, status: 404 })
     expect(route.request().headers().authorization).toBe('Bearer test-session')
+    expect(new URL(route.request().url()).searchParams.has('max')).toBe(false)
     return route.fulfill({ headers, body: JSON.stringify(game) })
   })
   await page.route('https://explorer.lichess.org/**', route => {
@@ -120,15 +121,118 @@ test('optional sign-in preserves the requested view and keeps the token out of s
     expect(new URL(req.url()).searchParams.get('ratings')).toBe('1600')
     return route.fulfill({ headers, json: { white: 4, black: 4, draws: 2, moves: [{ san: 'e4', white: 3, black: 2, draws: 1 }] } })
   })
-  await page.goto('./#insights?player=riley&view=openings')
+  await page.goto('./#insights?player=riley&view=openings&limit=all')
   await expect(page.getByRole('alert')).toContainText('archive')
   await button(page, 'Sign in with Lichess').click()
   await expect(page.locator('.ins-panel h2')).toHaveText('Opening DNA')
   expect(exchanged).toBe(1)
+  await expect(page.getByLabel('Game limit')).toHaveValue('all')
   expect(new URL(page.url()).search).toBe('')
   expect(await page.evaluate(() => JSON.stringify([sessionStorage, localStorage]))).not.toContain('test-session')
   await page.locator('.ins-explorer button').first().click()
   await expect(page.locator('.ins-explorer')).toContainText('60%')
   await button(page, 'Disconnect Lichess').click()
   await expect(button(page, 'Sign in with Lichess')).toBeVisible()
+})
+
+test('all games streams past 500 and filters the archive by time control without a second export', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  let exports = 0
+  await page.route('https://lichess.org/api/games/user/**', route => {
+    exports++
+    const params = new URL(route.request().url()).searchParams
+    expect(params.has('max')).toBe(false)
+    expect(params.has('until')).toBe(false)
+    expect(params.get('perfType')?.split(',').sort()).toEqual(['blitz', 'bullet', 'classical', 'correspondence', 'rapid', 'ultraBullet'])
+    const records = Array.from({ length: 607 }, (_, i) => ({
+      ...game, id: 'game' + i, createdAt: game.createdAt - i * 86400000, speed: i % 2 ? 'rapid' : 'blitz',
+    }))
+    records.push(records[0], { ...records[1], id: 'invalid', moves: 'z9' })
+    return route.fulfill({ headers, contentType: 'application/x-ndjson', body: records.map(g => JSON.stringify(g)).join('\n') })
+  })
+  await page.goto('./#insights')
+  await page.getByLabel('Lichess username').fill('Riley')
+  await page.getByLabel('Time control', { exact: true }).selectOption({ label: 'All time controls' })
+  await page.getByLabel('Game limit').selectOption({ label: 'All games' })
+  await expect(page.locator('.ins-scope')).toContainText('All completed standard games')
+  await button(page, 'Analyze').click()
+  await expect(page.locator('.ins-kpi')).toContainText('Games607', { timeout: 15000 })
+  await expect(page.getByText(/1 incomplete/)).toBeVisible()
+  await expect(page).toHaveURL(/speed=all&limit=all/)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+  await button(page, 'Progress').click()
+  await expect(page.locator('.ins-panel')).toContainText('last 303 games against the previous 304')
+  await button(page, 'Time management').click()
+  await page.getByLabel('Timeline page').selectOption('6')
+  await expect(page.getByLabel('Game timeline').locator('option')).toHaveCount(7)
+  await button(page, 'Opening DNA').click()
+  await page.locator('.ins-tree button').first().click()
+  await expect(page.locator('.ins-tree button').first()).toContainText('e5')
+  await expect(page.locator('.ins-explorer')).toContainText('Select one report time control')
+  const controls = page.getByRole('group', { name: 'Report time control' })
+  await controls.getByRole('button', { name: /Rapid.*303/ }).click()
+  await expect(page.locator('.ins-kpi')).toContainText('Games303')
+  await expect(page.locator('.ins-explorer')).toContainText('rapid')
+  await controls.getByRole('button', { name: /Blitz.*304/ }).click()
+  await expect(page.locator('.ins-kpi')).toContainText('Games304')
+  await controls.getByRole('button', { name: /All.*607/ }).click()
+  await expect(page.locator('.ins-kpi')).toContainText('Games607')
+  expect(exports).toBe(1)
+})
+
+test('a long export can be canceled or stopped with a clearly labeled partial report', async ({ page }) => {
+  await page.addInitScript(record => {
+    const original = window.fetch
+    window.fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (!url.includes('lichess.org/api/games/user/')) return original(input, init)
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(JSON.stringify(record) + '\n'))
+          init?.signal?.addEventListener('abort', () => controller.close())
+        },
+      })
+      return Promise.resolve(new Response(stream, { headers: { 'Content-Type': 'application/x-ndjson' } }))
+    }
+  }, game)
+  await page.goto('./#insights?player=Riley&limit=all')
+  await expect(page.getByRole('status')).toContainText('1 game ready')
+  await button(page, 'Cancel analysis').click()
+  await expect(page.locator('.ins-loading')).toHaveCount(0)
+  await expect(page.locator('.ins-panel')).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await button(page, 'Analyze').click()
+  await button(page, 'Use results so far').click()
+  await expect(page.getByRole('alert')).toContainText('Partial history')
+  await expect(page.locator('.ins-kpi')).toContainText('Games1')
+})
+
+test('an invalid record after a valid game never turns into a complete history', async ({ page }) => {
+  await page.route('https://lichess.org/api/games/user/**', route => {
+    const params = new URL(route.request().url()).searchParams
+    expect(params.get('perfType')).toBe('blitz')
+    expect(params.has('max')).toBe(false)
+    expect(params.has('until')).toBe(true)
+    return route.fulfill({ headers, contentType: 'application/x-ndjson', body: JSON.stringify(game) + '\nnot-json\n' })
+  })
+  await page.goto('./#insights?player=Riley&limit=all&older=1')
+  await expect(page.getByRole('alert')).toContainText('Partial history')
+  await expect(page.locator('.ins-kpi')).toContainText('Games1')
+})
+
+test('the full history guide opens both controls without exporting a player automatically', async ({ page }) => {
+  const requests: string[] = []
+  await page.route('https://lichess.org/api/games/user/**', route => {
+    requests.push(route.request().url())
+    return route.abort()
+  })
+  await page.goto('./#playground/analyze-your-entire-history')
+  await page.getByRole('link', { name: 'All time controls and All games', exact: true }).click()
+  await expect(page.getByLabel('Game limit')).toHaveValue('all')
+  await expect(page.getByLabel('Time control', { exact: true })).toHaveValue('all')
+  await expect(page.getByLabel('Games older than 90 days')).not.toBeChecked()
+  await expect(page.locator('.ins-summary')).toContainText('Sample archive', { timeout: 15000 })
+  await expect(page).toHaveURL(/speed=all&limit=all/)
+  expect(requests).toEqual([])
 })
