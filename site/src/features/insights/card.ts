@@ -16,7 +16,7 @@ export function saveCard({ player, games, speed, group }: Report) {
   }
   text('lichess-go   /   Chess DNA', 70, 84, '600 32px', '#74dfda')
   text('@' + player, 70, 172, '600 48px', '#eef5f5')
-  text(`${games.length} ${speed} games   ·   ${group}`, 70, 220, '400 28px', '#b5c5cd')
+  text(`${games.length} ${speed === 'all' ? 'standard' : speed} games   ·   ${group}`, 70, 220, '400 28px', '#b5c5cd')
   text(role?.name ?? 'Mixed style', 70, 330, '600 57px', '#eef5f5')
   text('sstandby.github.io/lichess-go', 70, 655, '400 26px', '#9bb2ba')
   traits.forEach(({ name, score }, i) => {

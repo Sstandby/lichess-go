@@ -221,3 +221,30 @@
 @media (max-width: 700px) {
   .ins-links label { width: 100%; order: 3; }
 }
+
+.ins-controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.ins-controls button {
+  padding: 6px 11px; border-radius: 7px; font-size: 13px; border: 1px solid var(--line);
+  color: var(--soft); background: var(--surface);
+}
+.ins-controls button span { color: var(--muted); font: 12px var(--mono); }
+.ins-controls button[aria-pressed=true], .ins-controls button:hover {
+  background: var(--selection); color: var(--selected); border-color: transparent;
+}
+.ins-controls button[aria-pressed=true] span { color: inherit; }
+.ins-scope { display: flex; align-items: center; gap: 8px; }
+.ins-scope, .ins-partial {
+  margin: 0 0 18px; padding: 11px 14px; border-radius: 8px;
+  color: var(--soft); background: var(--wash); font-size: 13px;
+}
+.ins-scope svg { color: var(--selected); margin-right: 3px; }
+.ins-partial { background: color-mix(in srgb, var(--warm) 10%, transparent); }
+.ins-partial b { color: var(--warm); }
+.ins-loading [role=status] { min-width: 0; overflow-wrap: anywhere; }
+.ins-loading b { font-weight: 560; color: var(--text); font-size: 16px; }
+.ins-loading small { display: block; margin-top: 2px; }
+@media (max-width: 390px) {
+  .insights form { grid-template-columns: 1.25fr 1fr; }
+  .insights form select { font-size: 13px; }
+  .ins-controls button { min-height: 36px; }
+}

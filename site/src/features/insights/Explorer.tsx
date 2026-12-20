@@ -36,6 +36,7 @@ export function Explorer({ fen, rating, speed }: { fen: string, rating?: number,
       const result = results[source]
       const range = next ? `${band}–${next - 1}` : `${band}+`
       const cohort = source === 'peers' ? `${range} · ${speed}` : 'Masters'
+      if (source === 'peers' && speed === 'all') return <small key={source}>Select one report time control to compare with peers.</small>
       if (source === 'peers' && band == null) return <small key={source}>No rating available for peer comparison.</small>
       return <div key={source}>
         {result ? <>

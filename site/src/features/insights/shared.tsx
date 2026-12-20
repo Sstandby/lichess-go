@@ -7,6 +7,7 @@ import { mean } from './style'
 export interface Report {
   player: string
   demo?: boolean
+  all: boolean
   games: Summary[]
   archive: Summary[]
   speed: string

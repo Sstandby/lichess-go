@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import {
   AtSign, ChartNoAxesCombined, ChartSpline, ChevronDown, Crosshair, Crown, Dna, Flag, GitBranch, Grid3X3,
-  History, LoaderCircle, Search, Swords, Timer, TrendingDown, X,
+  History, Infinity as Unlimited, LoaderCircle, Search, Swords, Timer, TrendingDown, X,
 } from 'lucide-preact'
 import { Clock } from './Clock'
 import { PieceMap } from './PieceMap'
@@ -11,7 +11,7 @@ import { Losses, Tilt, Growth, Nemesis, Masters } from './Findings'
 import { username } from '../../lichess/username'
 import { connect, login } from '../../lichess/connect'
 import { request } from '../../lichess/client'
-import { loadArchive, sample, type Archive, type Query } from './archive'
+import { gameLimit, limits, loadArchive, sample, type Archive, type Progress, type Query } from './archive'
 import { day, rating, type Report } from './shared'
 import { gap, speeds } from './game'
 import { rate, winRate } from './style'
@@ -31,6 +31,9 @@ const panels = [
   { id: 'blind', name: 'Blind spots', Icon: Crosshair, Content: BlindSpots },
   { id: 'predict', name: 'Predict a move', Icon: History, Content: Predict },
 ]
+
+const speedName = (speed: string) => speed === 'all' ? 'All time controls'
+  : speed === 'ultraBullet' ? 'UltraBullet' : speed[0].toUpperCase() + speed.slice(1)
 
 const bands = ['All opponents', 'Within 100 points', 'Stronger (+100)', 'Lower (−100)']
 
@@ -58,17 +61,24 @@ function Reports({ active, show }: { active: string, show: (id: string) => void 
 function Dashboard({ data }: { data: Archive }) {
   const workspace = useRef<HTMLDivElement>(null)
   const [band, setBand] = useState(0)
+  const counts = useMemo(() => {
+    const totals = new Map<string, number>()
+    for (const game of data.games) totals.set(game.speed, (totals.get(game.speed) ?? 0) + 1)
+    return totals
+  }, [data])
+  const [speed, setSpeed] = useState(counts.size === 1 ? data.games[0].speed : data.speed)
+  const archive = useMemo(() => speed === data.speed ? data.games : data.games.filter(g => g.speed === speed), [data, speed])
   const [view, setView] = useState(() => new URLSearchParams(location.hash.split('?')[1]).get('view'))
   const panel = panels.find(item => item.id === view) ?? panels[0]
-  const games = data.games.filter(g => {
+  const games = useMemo(() => !band ? archive : archive.filter(g => {
     const delta = gap(g)
-    return !band || delta != null && (band === 1 ? Math.abs(delta) <= 100 : band === 2 ? delta > 100 : delta < -100)
-  })
-  const report: Report = { player: data.player, demo: data.demo, games, archive: data.games, speed: data.speed, group: bands[band] }
-  const stats = [
+    return delta != null && (band === 1 ? Math.abs(delta) <= 100 : band === 2 ? delta > 100 : delta < -100)
+  }), [archive, band])
+  const report: Report = { player: data.player, demo: data.demo, all: data.limit === 'all', games, archive, speed, group: bands[band] }
+  const stats = useMemo(() => [
     ['Games', games.length], ['Win rate', rate(winRate(games))], ['Your avg.', rating(games)],
     ['Opp. avg.', rating(games, true)], ['Analyzed', games.filter(g => g.analyzed).length],
-  ]
+  ], [games])
   function show(id: string) {
     const area = workspace.current!
     if (area.getBoundingClientRect().top < 0) area.scrollIntoView({ block: 'start' })
@@ -78,41 +88,50 @@ function Dashboard({ data }: { data: Archive }) {
     history.replaceState(null, '', '#insights?' + params)
   }
   return <>
+    {data.partial && <p class="ins-partial" role="alert"><b>Partial history</b> · {data.partial} Showing {data.games.length} {data.games.length === 1 ? 'game' : 'games'}.</p>}
     <div class="ins-summary">
       <div>
         <h2>{data.player} {data.demo && <span>Sample archive</span>}</h2>
-        <small>{data.speed} · {day(data.games.at(-1)!.start)} – {day(data.games[0].start)}</small>
+        <small>{speedName(speed)} · {day(archive.at(-1)!.start)} – {day(archive[0].start)}</small>
       </div>
       <label class="ins-select"><select aria-label="Opponent strength" value={band} onChange={e => setBand(+e.currentTarget.value)}>
         {bands.map((v, i) => <option key={i} value={i}>{v}</option>)}
       </select><ChevronDown /></label>
     </div>
+    {data.speed === 'all' && counts.size > 1 && <div class="ins-controls" role="group" aria-label="Report time control">
+      {['all', ...speeds.filter(s => counts.has(s))].map(s =>
+        <button key={s} aria-pressed={speed === s} onClick={() => setSpeed(s)}>
+          {s === 'all' ? 'All' : speedName(s)}<span>{s === 'all' ? data.games.length : counts.get(s)}</span>
+        </button>)}
+    </div>}
     <dl class="ins-kpi">
       {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>
     {!!data.skipped && <p>{data.skipped} incomplete or invalid game scores skipped.</p>}
     <div class="ins-workspace" ref={workspace}>
       <Reports active={panel.id} show={show} />
-      <section class="ins-panel" key={panel.id + band} aria-label={panel.name}>
+      <section class="ins-panel" key={panel.id + band + speed} aria-label={panel.name}>
         {games.length ? <panel.Content {...report} /> : <p>No games in this rating range. Try all opponents.</p>}
       </section>
     </div>
     <p class="ins-foot">Only completed standard games. Ratings are from the game export. A dash means there isn’t enough evidence.
+      {speed === 'all' && ' Averages combine time controls. Select a time control above to view each rating pool separately.'}
       {games.length < 20 && ' This is a small sample. A single game can change the percentages considerably.'}</p>
   </>
 }
 
-const limits = [100, 200, 300, 500]
+const emptyProgress = { processed: 0, usable: 0 }
+const controls = [...speeds, 'all']
 
 export default function Insights() {
   const params = new URLSearchParams(location.hash.split('?')[1])
   const [player, setPlayer] = useState(params.get('player') ?? '')
-  const [speed, setSpeed] = useState(speeds.find(s => s === params.get('speed')) ?? 'blitz')
-  const [limit, setLimit] = useState(limits.find(n => n === Number(params.get('limit'))) ?? 200)
+  const [speed, setSpeed] = useState(controls.find(s => s === params.get('speed')) ?? 'blitz')
+  const [limit, setLimit] = useState(gameLimit(params.get('limit')))
   const [older, setOlder] = useState(params.get('older') === '1')
   const [data, setData] = useState<Archive>()
   const [loading, setLoading] = useState<Query>()
-  const [count, setCount] = useState(0)
+  const [progress, setProgress] = useState<Progress>(emptyProgress)
   const [error, setError] = useState('')
   const [connected, setConnected] = useState(false)
   const [signing, setSigning] = useState(false)
@@ -125,7 +144,9 @@ export default function Insights() {
     current.current = controller
     const url = new URLSearchParams(location.hash.split('?')[1])
     if (query.demo) {
-      for (const key of ['player', 'speed', 'limit', 'older']) url.delete(key)
+      if (url.has('player')) {
+        for (const key of ['player', 'speed', 'limit', 'older']) url.delete(key)
+      }
     } else {
       url.set('player', query.player)
       url.set('speed', query.speed)
@@ -136,16 +157,19 @@ export default function Insights() {
     history.replaceState(null, '', '#insights' + (url.size ? '?' + url : ''))
     setError('')
     setData(undefined)
-    setCount(0)
+    setProgress(emptyProgress)
     setLoading(query)
     try {
-      const result = await loadArchive(query, controller.signal, setCount)
-      if (!controller.signal.aborted) setData(result)
+      const result = await loadArchive(query, controller.signal, setProgress)
+      if (current.current === controller) setData(result)
     } catch (err) {
       if (!controller.signal.aborted) setError((err as Error).message)
       controller.abort()
     } finally {
-      if (current.current === controller) setLoading(undefined)
+      if (current.current === controller) {
+        current.current = null
+        setLoading(undefined)
+      }
     }
   }
 
@@ -163,7 +187,7 @@ export default function Insights() {
       void analyze(player ? { player: username(player), speed, limit, older } : sample)
     }
     void start()
-    return () => { active = false; current.current?.abort() }
+    return () => { active = false; current.current?.abort(); current.current = null }
   }, [])
 
   async function authorize() {
@@ -179,6 +203,8 @@ export default function Insights() {
     }
   }
 
+  const showScope = limit === 'all' && !loading &&
+    (data?.limit !== 'all' || data.player !== username(player) || data.speed !== speed || data.older !== older)
   return <div class="insights">
     <form onSubmit={e => { e.preventDefault(); void analyze({ player: username(player), speed, limit, older }) }}>
       <label class="ins-player"><AtSign />
@@ -186,12 +212,12 @@ export default function Insights() {
           onInput={e => setPlayer(e.currentTarget.value)} />
       </label>
       <label class="ins-select"><select aria-label="Time control" value={speed} onChange={e => setSpeed(e.currentTarget.value)}>
-        {speeds.map(s => <option key={s} value={s}>{s === 'ultraBullet' ? 'UltraBullet' : s[0].toUpperCase() + s.slice(1)}</option>)}
+        {controls.map(s => <option key={s} value={s}>{speedName(s)}</option>)}
       </select><ChevronDown /></label>
-      <label class="ins-select"><select aria-label="Game limit" value={limit} onChange={e => setLimit(+e.currentTarget.value)}>
-        {limits.map(n => <option value={n} key={n}>{n} games</option>)}
+      <label class="ins-select"><select aria-label="Game limit" value={limit} onChange={e => setLimit(gameLimit(e.currentTarget.value))}>
+        {limits.map(n => <option value={n} key={n}>{n === 'all' ? 'All games' : n + ' games'}</option>)}
       </select><ChevronDown /></label>
-      <button class="primary" type="submit" disabled={!player.trim() || signing}><Search />Analyze</button>
+      <button class="primary" type="submit" disabled={!player.trim() || signing || !!loading && !loading.demo}><Search />Analyze</button>
     </form>
     <div class="ins-links">
       <button onClick={() => void analyze(sample)} disabled={loading?.demo}><ChartNoAxesCombined />Try sample</button>
@@ -199,10 +225,24 @@ export default function Insights() {
       <button disabled={signing || !!loading && !loading.demo} onClick={authorize}>
         {connected ? 'Disconnect Lichess' : 'Sign in with Lichess'}</button>
     </div>
+    {showScope && <div class="ins-scope">
+      <Unlimited /><span>All completed {speed === 'all' ? 'standard' : speedName(speed)} games{older ? ' older than 90 days' : ''}.
+        Large histories can take a while. You can stop early and keep the games already processed.</span>
+    </div>}
     {error && <p role="alert">{error} {!connected && 'Some exports require sign-in. You can also try the sample.'}</p>}
-    {loading && <div class="ins-loading" role="status"><LoaderCircle class="spin" />
-      <div>Replaying {loading.demo ? 'sample games' : loading.player + '’s games'} · {count} / {loading.limit}
-        <progress max={loading.limit} value={count}/></div>
+    {loading && <div class="ins-loading">
+      <LoaderCircle class="spin" />
+      <div role="status">
+        {loading.limit === 'all' ? <>
+          <b>{progress.usable.toLocaleString('en')} {progress.usable === 1 ? 'game' : 'games'} ready</b>
+          <small>{loading.player} · {speedName(loading.speed)}{progress.oldest && ` · Back to ${day(progress.oldest)}`}</small>
+        </> : <>
+          Replaying {loading.demo ? 'sample games' : loading.player + '’s games'} · {progress.processed} / {loading.limit}
+          <progress max={loading.limit} value={progress.processed} />
+        </>}
+      </div>
+      {loading.limit === 'all' && progress.usable > 0 &&
+        <button class="secondary" onClick={() => current.current?.abort('use-results')}>Use results so far</button>}
       <button class="icon" aria-label="Cancel analysis" onClick={() => current.current?.abort()}><X /></button>
     </div>}
     {data && <Dashboard data={data} />}

@@ -57,7 +57,7 @@ export const examples: Example[] = [
   },
   {
     id: 'insights', name: 'Chess insights', Icon: ChartNoAxesCombined, Content: lazy(() => import('../features/insights/Insights')),
-    description: 'Discover how you play chess. Explore your habits across 100 to 500 recent games.',
+    description: 'Explore your playing habits across recent games or your entire standard chess history.',
     keywords: 'style dna heatmap tilt openings clock nemesis tactics training blind spots progress masters',
     source: { path: 'examples/insights/archive.go', code: archive },
   },

@@ -33,13 +33,13 @@ export function Losses({ games }: Report) {
   </>
 }
 
-export function Tilt({ archive, games }: Report) {
+export function Tilt({ archive, games, speed }: Report) {
   const rows = sessions(archive, games)
   const base = rows[0].thinking, after = rows[5].thinking
   const change = base && after != null ? Math.round(100 * (after / base - 1)) : undefined
   return <>
     <h2>Tilt detector</h2>
-    <p>Compare games within the same time control. Breaks of 30 minutes reset the streak. These patterns cannot establish a player’s mood.</p>
+    <p>{speed === 'all' ? 'Sessions include all time controls.' : 'Compare games within the same time control.'} Breaks of 30 minutes reset the streak. These patterns cannot establish a player’s mood.</p>
     {change != null && change !== 0 && <p class="ins-callout">After three or more consecutive losses, you spent
       <b> {Math.abs(change)}% {change < 0 ? 'less' : 'more'} time</b> per move than your average across the sample
       ({rows[5].timed} games with clocks).</p>}
@@ -61,14 +61,15 @@ export function Tilt({ archive, games }: Report) {
   </>
 }
 
-export function Growth({ games }: Report) {
-  const size = Math.min(100, Math.floor(games.length / 2))
+export function Growth({ games, all }: Report) {
+  const half = Math.floor(games.length / 2)
+  const size = all ? half : Math.min(100, half)
   if (!size) return <p>Two completed games are needed to compare periods.</p>
-  const recent = games.slice(0, size), older = games.slice(size, size * 2)
+  const recent = games.slice(0, size), older = games.slice(size, all ? undefined : size * 2)
   const before = progress(older)
   return <>
     <h2>Beyond the rating</h2>
-    <p>Your last {size} games against the previous {size}. Average opponent rating went from {rating(older, true)} to {rating(recent, true)}.</p>
+    <p>Your last {size} games against the previous {older.length}. Average opponent rating went from {rating(older, true)} to {rating(recent, true)}.</p>
     <div class="ins-scroll">
       <table><thead><tr><th>Measure</th><th>Previous</th><th>Recent</th><th>Change</th></tr></thead>
         <tbody>{progress(recent).map(({ name, value, lower, n }, i) => {

@@ -3,7 +3,7 @@ import { request } from './client'
 const key = 'insights.oauth'
 const redirect = location.origin + location.pathname
 
-export async function connect(player: string, speed: string, limit: number, older: boolean) {
+export async function connect(player: string, speed: string, limit: number | 'all', older: boolean) {
   const { url, pending } = await request<{ url: string, pending: unknown }>('connect', redirect)
   sessionStorage.setItem(key, JSON.stringify({ pending, created: Date.now(), player, speed, limit, older, view: new URLSearchParams(location.hash.split('?')[1]).get('view') }))
   location.assign(url)
