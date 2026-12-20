@@ -1,12 +1,13 @@
-import { useState } from 'preact/hooks'
+import { useMemo, useState } from 'preact/hooks'
 import { ArrowUpRight, ChevronDown } from 'lucide-preact'
-import { label, gameURL, type Game } from './game'
+import { label, gameURL } from './game'
 import { fmt, nameOf, Readings, type Report } from './shared'
 import { mean, pct, rate } from './style'
+import { turns, type Summary } from './summary'
 import { timeStats } from './trends'
 
-function Chart({ game }: { game: Game }) {
-  const moves = game.us
+function Chart({ game }: { game: Summary }) {
+  const moves = useMemo(() => turns(game), [game])
   const [i, setIndex] = useState(0)
   const m = moves[i]
   const x = (index: number) => 30 + 540 * index / Math.max(1, moves.length - 1)
@@ -43,10 +44,13 @@ function Chart({ game }: { game: Game }) {
 }
 
 export function Clock({ games }: Report) {
-  const available = games.filter(g => g.analyzed || g.us.some(m => m.remaining != null))
+  const available = useMemo(() => games.filter(g => g.timeline), [games])
   const [id, setID] = useState('')
-  const selected = available.find(g => g.id === id) ?? available.find(g => g.analyzed && g.us.some(m => m.remaining != null)) ?? available[0]
-  const { blunders, opening, ends, long, snap } = timeStats(games)
+  const selected = available.find(g => g.id === id) ?? available.find(g => g.analyzed && g.timed) ?? available[0]
+  const pageSize = 100
+  const page = Math.floor(available.indexOf(selected) / pageSize)
+  const pages = Math.ceil(available.length / pageSize)
+  const { blunders, opening, ends, long, snap } = useMemo(() => timeStats(games), [games])
   const share = mean(opening)
   return <>
     <h2>Time management</h2>
@@ -59,8 +63,13 @@ export function Clock({ games }: Report) {
     ]} />
     {selected ? <>
       <div class="ins-heading"><h3>Clock and evaluation</h3>
+        {pages > 1 && <label class="ins-select"><select aria-label="Timeline page" value={page}
+          onChange={e => setID(available[+e.currentTarget.value * pageSize].id)}>
+          {Array.from({ length: pages }, (_, i) =>
+            <option key={i} value={i}>{i * pageSize + 1}–{Math.min(available.length, (i + 1) * pageSize)} of {available.length}</option>)}
+        </select><ChevronDown /></label>}
         <label class="ins-select"><select aria-label="Game timeline" value={selected.id} onChange={e => setID(e.currentTarget.value)}>
-          {available.map(g => <option key={g.id} value={g.id}>{nameOf(g)}</option>)}
+          {available.slice(page * pageSize, (page + 1) * pageSize).map(g => <option key={g.id} value={g.id}>{nameOf(g)}</option>)}
         </select><ChevronDown /></label>
       </div>
       <Chart key={selected.id} game={selected} />

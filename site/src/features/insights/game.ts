@@ -59,7 +59,7 @@ export interface Ply {
   themes: string[]
 }
 
-export interface Game {
+export interface GameInfo {
   id: string
   color: Side
   result: Outcome
@@ -72,13 +72,18 @@ export interface Game {
   opponentRating?: number
   initial?: number
   opening?: ExportGame['opening']
-  moves: Ply[]
-  us: Ply[]
-  theirs: Ply[]
   analyzed: boolean
   ahead: boolean
   behind: boolean
 }
+
+export interface Game extends GameInfo {
+  moves: Ply[]
+  us: Ply[]
+  theirs: Ply[]
+}
+
+export type MoveLabel = Pick<Ply, 'ply' | 'san'>
 
 function evaluation(entry: Evaluation | undefined, sign: number) {
   if (entry?.mate != null) return Math.sign(entry.mate) * sign * 10000
@@ -140,7 +145,7 @@ export function isError(m: Ply) {
   return m.judgment === 'Mistake' || m.judgment === 'Blunder' || (!m.judgment && (m.drop ?? 0) >= 150)
 }
 
-export function label(m: Ply) {
+export function label(m: MoveLabel) {
   return `${Math.ceil(m.ply / 2)}${m.ply % 2 ? '.' : '...'} ${m.san}`
 }
 
@@ -148,7 +153,7 @@ export function gameURL(g: Pick<Game, 'id' | 'color'>, ply: number) {
   return `https://lichess.org/${g.id}/${g.color}#${ply}`
 }
 
-export function gap(g: Game) {
+export function gap(g: GameInfo) {
   if (g.rating == null || g.opponentRating == null) return
   return g.opponentRating - g.rating
 }

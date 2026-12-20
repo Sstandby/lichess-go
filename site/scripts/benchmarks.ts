@@ -1,7 +1,7 @@
 import { createInterface } from 'node:readline'
 import { writeFileSync } from 'node:fs'
 import { replay, pieces, type Game, type Side, type Piece } from '../src/features/insights/game.ts'
-import { heat, profile } from '../src/features/insights/style.ts'
+import { heat, pieceActivity, profile, style } from '../src/features/insights/style.ts'
 
 const names = new Set(['Carlsen, Magnus', 'Caruana, Fabiano', 'Ju, Wenjun', 'Nakamura, Hikaru',
   'Nepomniachtchi, Ian', 'Firouzja, Alireza', 'Lagno, Kateryna', 'Giri, Anish', 'Aronian, Levon', 'Kosteniuk, Alexandra'])
@@ -51,9 +51,9 @@ for await (const line of createInterface({ input: process.stdin })) {
 
 const output = [...cohorts].map(([key, games]) => {
   console.log(key, games.length)
-  if (masters) return { name: key.split(', ').reverse().join(' '), games: games.length, style: profile(games) }
+  if (masters) return { name: key.split(', ').reverse().join(' '), games: games.length, style: profile(games.map(style)) }
   return { speed: key, games: games.length, maps: Object.fromEntries((Object.keys(pieces) as Piece[]).map(piece =>
-    [piece, heat(games, piece, 'moves')])) }
+    [piece, heat(games.map(pieceActivity), piece, 'moves')])) }
 })
 if (!output.length) throw new Error('No reference games')
 writeFileSync(`src/features/insights/${masters ? 'masters' : 'peers'}.json`, JSON.stringify(output) + '\n')

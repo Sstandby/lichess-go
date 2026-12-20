@@ -2,7 +2,7 @@ import { useMemo, useState } from 'preact/hooks'
 import { ArrowRight, RotateCcw } from 'lucide-preact'
 import { Exercise } from './Exercise'
 import { type Report, day } from './shared'
-import { mistakes, positionKey, predictions, read, save, schedule, type Position, type Schedule } from './training'
+import { positionKey, prioritize, read, save, schedule, type Position, type Schedule } from './training'
 import { rate, pct } from './style'
 
 function storeKey(report: Report, type: string) {
@@ -16,7 +16,7 @@ export function BlindSpots(report: Report) {
   const [active, setActive] = useState<Position>()
   const [message, setMessage] = useState('')
   const [now, setNow] = useState(Date.now)
-  const cards = useMemo(() => mistakes(report.games), [report.games])
+  const cards = useMemo(() => prioritize(report.games.flatMap(g => g.mistakes)), [report.games])
   const tags = [...new Set(cards.flatMap(p => p.themes))].map(name => ({
     name, n: cards.filter(p => p.themes.includes(name)).length,
   })).sort((a, b) => b.n - a.n)
@@ -68,7 +68,7 @@ export function Predict(report: Report) {
   const [attempts, setAttempts] = useState(() => read<Record<string, boolean>>(key, {}))
   const [index, setIndex] = useState(0)
   const [saved, setSaved] = useState(true)
-  const cards = useMemo(() => predictions(report.games), [report.games])
+  const cards = useMemo(() => report.games.map(g => g.prediction).reverse(), [report.games])
   const card = cards[index]
   const recorded = cards.map(p => attempts[positionKey(p)]).filter(v => v != null)
   function record(move: string) {

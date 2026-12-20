@@ -1,4 +1,5 @@
-import { type Game, type Ply, isError } from './game.ts'
+import type { Summary } from './summary.ts'
+import { type Game, type MoveLabel, type Ply, isError } from './game.ts'
 import { exchange, forcing, mean, pct, winRate } from './style.ts'
 
 export function loss(g: Game) {
@@ -19,10 +20,10 @@ export function loss(g: Game) {
   return { reason: critical.phase, move: critical }
 }
 
-export function breakdown(games: Game[]) {
-  const groups = new Map<string, { game: Game, move: Ply }[]>()
+export function breakdown(games: Summary[]) {
+  const groups = new Map<string, { game: Summary, move: MoveLabel }[]>()
   for (const game of games.filter(g => g.result === 'loss')) {
-    const { reason, move } = loss(game)
+    const { reason, move } = game.loss!
     const group = groups.get(reason) ?? []
     group.push({ game, move })
     groups.set(reason, group)
@@ -31,34 +32,35 @@ export function breakdown(games: Game[]) {
 }
 
 export const halfHour = 30 * 60 * 1000
-function sessionStats(label: string, games: Game[], switches: Set<Game>, comparable: Set<Game>) {
+function sessionStats(label: string, games: Summary[], switches: Set<Summary>, comparable: Set<Summary>) {
   const evaluated = games.filter(g => g.analyzed)
-  const moves = games.flatMap(g => g.us)
+  const turns = games.reduce((n, g) => n + g.time.turns, 0)
+  const seconds = games.reduce((n, g) => n + g.time.seconds, 0)
   return {
-    label, games, wins: winRate(games), thinking: mean(moves.map(m => m.spent)),
+    label, games, wins: winRate(games), thinking: turns ? seconds / turns : undefined,
     changes: pct(games.filter(g => switches.has(g)).length, games.filter(g => comparable.has(g)).length),
-    mistakes: mean(evaluated.map(g => g.us.filter(isError).length)),
-    evaluated: evaluated.length, timed: games.filter(g => g.us.some(m => m.spent != null)).length,
+    mistakes: mean(evaluated.map(g => g.errors)),
+    evaluated: evaluated.length, timed: games.filter(g => g.time.turns).length,
   }
 }
 
 // Form sessions before filtering opponents. Otherwise excluded games could
 // turn a loss followed by a win into an apparent losing streak.
-export function sessions(archive: Game[], sample: Game[]) {
+export function sessions(archive: Summary[], sample: Summary[]) {
   const selected = new Set(sample)
-  const first: Game[] = [], rested: Game[] = [], won: Game[] = []
-  const losses = [1, 2, 3, 5].map(n => ({ n, games: [] as Game[] }))
-  const switches = new Set<Game>(), comparable = new Set<Game>()
-  const previous = new Map<string, Game>()
-  let streak = 0, last: Game | undefined
-  const day = (g: Game) => new Date(g.start).toDateString()
+  const first: Summary[] = [], rested: Summary[] = [], won: Summary[] = []
+  const losses = [1, 2, 3, 5].map(n => ({ n, games: [] as Summary[] }))
+  const switches = new Set<Summary>(), comparable = new Set<Summary>()
+  const previous = new Map<string, Summary>()
+  let streak = 0, last: Summary | undefined
+  const day = (g: Summary) => new Date(g.start).toDateString()
   for (const g of [...archive].reverse()) {
     if (!g.start || !g.end) { last = undefined; streak = 0; previous.clear(); continue }
     const gap = last ? g.start - last.end : Infinity
     const prior = previous.get(g.color)
-    if (prior && prior.us.length >= 2 && g.us.length >= 2) {
+    if (prior?.firstTwo && g.firstTwo) {
       comparable.add(g)
-      if (prior.us.slice(0, 2).some((m, i) => m.san !== g.us[i].san)) switches.add(g)
+      if (prior.firstTwo !== g.firstTwo) switches.add(g)
     }
     previous.set(g.color, g)
     if (gap >= halfHour || gap < 0) streak = 0
@@ -71,7 +73,7 @@ export function sessions(archive: Game[], sample: Game[]) {
     streak = g.result === 'loss' ? streak + 1 : 0
     last = g
   }
-  const row = (label: string, games: Game[]) => sessionStats(label, games, switches, comparable)
+  const row = (label: string, games: Summary[]) => sessionStats(label, games, switches, comparable)
   return [
     row('All games', sample), row('First of day', first), row('After a win', won),
     ...losses.map(({ n, games }) => row(n === 1 ? 'After a loss' : `After ${n}+ losses`, games)),
@@ -79,23 +81,36 @@ export function sessions(archive: Game[], sample: Game[]) {
   ]
 }
 
-export function timeStats(games: Game[]) {
+export function clockStats(g: Game) {
+  const spent = g.us.filter(m => m.spent != null)
+  const seconds = spent.reduce((n, m) => n + m.spent!, 0)
+  const opening = spent.filter(m => m.phase === 'Opening').reduce((n, m) => n + m.spent!, 0)
+  const end = g.us.find(m => m.phase === 'Endgame' && m.remaining != null)
+  const blunders: number[] = []
+  let long = 0, snap = 0
+  for (const [index, m] of g.us.entries()) {
+    if (g.initial && m.judgment === 'Blunder' && m.remaining != null) blunders.push(m.remaining / g.initial)
+    const next = g.us[index + 1]?.spent
+    if ((m.spent ?? 0) >= 40 && next != null) {
+      long++
+      if (next <= 1) snap++
+    }
+  }
+  return {
+    turns: spent.length, seconds, opening: seconds ? opening / seconds : undefined,
+    end: end?.remaining, blunders, long, snap,
+  }
+}
+
+export function timeStats(games: Summary[]) {
   const blunders: number[] = [], opening: number[] = [], ends: number[] = []
   let long = 0, snap = 0
-  for (const g of games) {
-    const spent = g.us.filter(m => m.spent != null)
-    const total = spent.reduce((n, m) => n + m.spent!, 0)
-    if (total) opening.push(spent.filter(m => m.phase === 'Opening').reduce((n, m) => n + m.spent!, 0) / total)
-    const end = g.us.find(m => m.phase === 'Endgame' && m.remaining != null)
-    if (end) ends.push(end.remaining!)
-    for (const [index, m] of g.us.entries()) {
-      if (g.initial && m.judgment === 'Blunder' && m.remaining != null) blunders.push(m.remaining / g.initial)
-      const next = g.us[index + 1]?.spent
-      if ((m.spent ?? 0) >= 40 && next != null) {
-        long++
-        if (next <= 1) snap++
-      }
-    }
+  for (const { time } of games) {
+    if (time.opening != null) opening.push(time.opening)
+    if (time.end != null) ends.push(time.end)
+    blunders.push(...time.blunders)
+    long += time.long
+    snap += time.snap
   }
   return { blunders, opening, ends, long, snap }
 }
@@ -109,16 +124,17 @@ export const opponents = [
   ['Endgame players', 'Played at least ten endgame moves', (g: Game) => g.theirs.filter(m => m.phase === 'Endgame').length >= 10],
 ] as const
 
-export function progress(games: Game[]) {
+export function progress(games: Summary[]) {
   const analyzed = games.filter(g => g.analyzed)
   const advantages = games.filter(g => g.ahead)
   const deficits = games.filter(g => g.behind)
-  const endings = games.flatMap(g => g.us.filter(m => m.phase === 'Endgame' && m.drop != null))
+  const endings = games.reduce((n, g) => n + g.endings, 0)
+  const precise = games.reduce((n, g) => n + g.precise, 0)
   return [
-    { name: 'Blunders per analyzed game', n: analyzed.length, value: mean(analyzed.map(g => g.us.filter(m => m.judgment === 'Blunder').length)), lower: true },
+    { name: 'Blunders per analyzed game', n: analyzed.length, value: mean(analyzed.map(g => g.blunders)), lower: true },
     { name: 'Winning positions converted', n: advantages.length, value: winRate(advantages) },
     { name: 'Losses on time', n: games.length, value: pct(games.filter(g => g.status === 'outoftime' && g.result === 'loss').length, games.length), lower: true },
-    { name: 'Endgame moves within 0.50', n: endings.length, value: pct(endings.filter(m => m.drop! <= 50).length, endings.length) },
+    { name: 'Endgame moves within 0.50', n: endings, value: pct(precise, endings) },
     { name: 'Losing positions saved', n: deficits.length, value: pct(deficits.filter(g => g.result !== 'loss').length, deficits.length) },
   ]
 }

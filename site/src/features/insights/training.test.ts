@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { asSAN, mistakes, predictions, schedule } from './training.ts'
+import { asSAN, mistakes, prediction, schedule } from './training.ts'
 import { replay } from './game.ts'
 
 const game = replay({
@@ -11,16 +11,16 @@ const game = replay({
 }, 'a')!
 
 test('a drill starts before the player’s mistake and keeps the actual continuation', () => {
-  const [p] = mistakes([game])
+  const [p] = mistakes(game)
   assert.deepEqual(p.line, ['g4', 'Qh4#'])
   assert.equal(asSAN(p.fen, 'g2g4'), 'g4')
   assert.equal(asSAN(p.fen, p.best!), 'e4')
   assert.equal(asSAN(p.fen, 'e5e4'), undefined)
-  assert.deepEqual(predictions([game, { ...game, id: 'older' }]).map(p => p.id), ['older', 'demo'])
+  assert.equal(prediction(game).ply, 3)
 })
 
 test('matched answers increase the interval and a miss resets it', () => {
-  const [p] = mistakes([game])
+  const [p] = mistakes(game)
   const day = 86400000
   const a = schedule(undefined, p, true, 0)
   const b = schedule(a, p, true, a.due)

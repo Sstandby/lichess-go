@@ -20,17 +20,18 @@ export function schedule(previous: Review | undefined, p: Position, matched: boo
   return { position: p, due: now + minutes * 60000, streak }
 }
 
-export function mistakes(games: Game[]) {
-  return games.flatMap(g => g.us.filter(m => isError(m) || m.themes.includes('Back-rank mate')).map(m => position(g, m)))
-    .sort((a, b) => Number(!!b.themes.length) - Number(!!a.themes.length) || Number(!!b.best) - Number(!!a.best))
+export function mistakes(g: Game) {
+  return g.us.filter(m => isError(m) || m.themes.includes('Back-rank mate')).map(m => position(g, m))
 }
 
-export function predictions(games: Game[]) {
-  return games.flatMap(g => {
-    const candidates = g.us.filter(m => m.ply >= 12 && m.ply <= g.moves.length - 4)
-    const move = candidates.find(m => m.best) ?? candidates[Math.floor(candidates.length / 2)] ?? g.us.at(-1)
-    return move ? [position(g, move)] : []
-  }).reverse()
+export function prioritize(cards: Position[]) {
+  return cards.sort((a, b) => Number(!!b.themes.length) - Number(!!a.themes.length) || Number(!!b.best) - Number(!!a.best))
+}
+
+export function prediction(g: Game) {
+  const candidates = g.us.filter(m => m.ply >= 12 && m.ply <= g.moves.length - 4)
+  const move = candidates.find(m => m.best) ?? candidates[Math.floor(candidates.length / 2)] ?? g.us.at(-1)!
+  return position(g, move)
 }
 
 export function asSAN(fen: string, move: string) {

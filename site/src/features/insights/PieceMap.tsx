@@ -1,8 +1,8 @@
-import { useState } from 'preact/hooks'
+import { useMemo, useState } from 'preact/hooks'
 import { ChevronDown } from 'lucide-preact'
 import { type Piece, pieces } from './game'
 import { fmt, Readings, type Report } from './shared'
-import { castles, habits, heat, mean, pct, rate } from './style'
+import { habits, heat, mean, pct, rate } from './style'
 import peers from './peers.json'
 
 const modes = { moves: 'Destinations', lost: 'Lost pieces', last: 'Last move' }
@@ -37,11 +37,10 @@ export function PieceMap({ games, speed, player }: Report) {
   const [piece, setPiece] = useState<Piece>('n')
   const [mode, setMode] = useState<keyof typeof modes>('moves')
   const [selected, setSelected] = useState('')
-  const counts = heat(games, piece, mode)
+  const counts = useMemo(() => heat(games.map(g => g.activity), piece, mode), [games, piece, mode])
   const active = selected || Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || 'd4'
   const reference = mode === 'moves' && peers.find(p => p.speed === speed)
-  const { bishop, castled, attacks, kingside, ranking, queens } = habits(games)
-  const short = castled.filter(m => castles(m) && !m.san.startsWith('O-O-O')).length
+  const { bishop, castled, short, attacks, kingside, ranking, queens } = useMemo(() => habits(games), [games])
   return <>
     <h2>Piece heatmap</h2>
     <p>Choose a piece, then point to a square to compare frequencies. Both colors use White’s perspective.</p>
@@ -65,10 +64,10 @@ export function PieceMap({ games, speed, player }: Report) {
       : <small>{mode === 'lost' ? 'Squares where the opponent took this piece.' : mode === 'last'
         ? 'The final destination of this piece type in each game.' : 'No reference sample for this speed.'}</small>}
     <Readings rows={[
-      ['First bishop move', fmt(mean(bishop.map(m => Math.ceil(m.ply / 2)))), `Average move number · ${bishop.length} games`],
+      ['First bishop move', fmt(mean(bishop)), `Average move number · ${bishop.length} games`],
       ['Queen moves', fmt(queens / games.length), 'Per game in the first ten moves'],
-      ['Kingside pressure', rate(pct(kingside, attacks.length)), `${kingside} of ${attacks.length} flank checks or captures on f–h`],
-      ['Castling', fmt(mean(castled.map(m => Math.ceil(m.ply / 2)))), `Average move · ${short} short · ${castled.length - short} long · ${games.length - castled.length} neither`],
+      ['Kingside pressure', rate(pct(kingside, attacks)), `${kingside} of ${attacks} flank checks or captures on f–h`],
+      ['Castling', fmt(mean(castled)), `Average move · ${short} short · ${castled.length - short} long · ${games.length - castled.length} neither`],
     ]} />
     <h3>Exchanges you initiated</h3>
     <p>Captures immediately followed by a recapture on the same square.</p>

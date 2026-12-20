@@ -91,8 +91,8 @@ export function Growth({ games }: Report) {
 }
 
 export function Nemesis({ games }: Report) {
-  const groups = opponents.map(([name, note, matches]) => {
-    const sample = games.filter(matches)
+  const groups = opponents.map(([name, note]) => {
+    const sample = games.filter(g => g.opponents.includes(name))
     return { name, note, sample, wins: winRate(sample) }
   }).sort((a, b) => (a.wins ?? 101) - (b.wins ?? 101))
   const low = groups.find(g => g.sample.length >= 5 && g.wins! < winRate(games)!)
@@ -113,7 +113,7 @@ export function Nemesis({ games }: Report) {
 }
 
 export function Masters({ games }: Report) {
-  const player = profile(games)
+  const player = profile(games.map(g => g.style))
   const [pick, setPick] = useState('')
   const sorted = masters.map(m => ({ ...m, score: similarity(player, m.style) })).sort((a, b) => b.score - a.score)
   const selected = sorted.find(m => m.name === pick) ?? sorted[0]

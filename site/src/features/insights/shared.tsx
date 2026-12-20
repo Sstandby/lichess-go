@@ -1,21 +1,22 @@
 import { useState } from 'preact/hooks'
 import { ArrowUpRight } from 'lucide-preact'
-import { gameURL, type Game, type Ply, label } from './game'
+import { gameURL, type GameInfo, type MoveLabel, label } from './game'
+import type { Summary } from './summary'
 import { mean } from './style'
 
 export interface Report {
   player: string
   demo?: boolean
-  games: Game[]
-  archive: Game[]
+  games: Summary[]
+  archive: Summary[]
   speed: string
   group: string
 }
 
 export const fmt = (n?: number, suffix = '', decimals = 1) => n == null ? '—' : n.toFixed(decimals) + suffix
 export const day = (t: number) => t ? new Date(t).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Unknown date'
-export const rating = (games: Game[], opponent = false) => fmt(mean(games.map(g => opponent ? g.opponentRating : g.rating)), '', 0)
-export const nameOf = (g: Game) => `${day(g.start)} · ${g.opponent} · ${g.result}`
+export const rating = (games: Summary[], opponent = false) => fmt(mean(games.map(g => opponent ? g.opponentRating : g.rating)), '', 0)
+export const nameOf = (g: GameInfo) => `${day(g.start)} · ${g.opponent} · ${g.result}`
 
 export function Meter({ value }: { value?: number }) {
   return <span class="ins-meter"><i style={{ width: (value ?? 0) + '%' }} /></span>
@@ -26,7 +27,7 @@ export function Readings({ rows }: { rows: [string, string, string][] }) {
     <div key={name}><dt>{name}</dt><dd>{value}</dd><small>{context}</small></div>)}</dl>
 }
 
-export function GameList({ entries }: { entries: { game: Game, move?: Ply }[] }) {
+export function GameList({ entries }: { entries: { game: GameInfo, move?: MoveLabel }[] }) {
   const [limit, setLimit] = useState(6)
   return <div class="ins-list">
     {entries.slice(0, limit).map(({ game: g, move: m }) =>

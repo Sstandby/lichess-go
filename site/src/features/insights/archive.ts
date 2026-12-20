@@ -1,5 +1,6 @@
 import { request } from '../../lichess/client'
-import type { ExportGame, Game } from './game'
+import type { Summary } from './summary'
+import type { ExportGame } from './game'
 import sampleURL from './thibault.json.gz?url'
 
 export interface Query {
@@ -11,7 +12,7 @@ export interface Query {
 }
 
 export const sample: Query = { player: 'thibault', speed: 'blitz', limit: 200, demo: true }
-export interface Archive extends Query { games: Game[], skipped: number }
+export interface Archive extends Query { games: Summary[], skipped: number }
 
 async function snapshot(signal: AbortSignal) {
   const res = await fetch(sampleURL, { signal })
@@ -26,7 +27,7 @@ export function loadArchive(query: Query, signal: AbortSignal, progress: (n: num
   const { player, limit, speed, demo } = query
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
   return new Promise<Archive>((resolve, reject) => {
-    const games: Game[] = []
+    const games: Summary[] = []
     let received = 0, processed = 0, done = false
     function finish() {
       if (!done || processed < received) return
@@ -39,7 +40,7 @@ export function loadArchive(query: Query, signal: AbortSignal, progress: (n: num
       received++
       worker.postMessage({ player, game })
     }
-    worker.onmessage = ({ data }: MessageEvent<Game | undefined>) => {
+    worker.onmessage = ({ data }: MessageEvent<Summary | undefined>) => {
       if (data) games.push(data)
       progress(++processed)
       finish()
