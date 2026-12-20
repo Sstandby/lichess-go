@@ -43,3 +43,5 @@
   .brilliant-list button { grid-template-columns: minmax(74px, auto) minmax(0, 1fr) auto; padding-inline: 6px; }
   .brilliant-list img { display: none; }
 }
+.brilliant-link { margin-top: 8px; font-size: 13px; color: var(--selected); }
+.brilliant-link:hover { text-decoration: underline; }

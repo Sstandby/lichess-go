@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import {
-  AtSign, ChartNoAxesCombined, ChartSpline, ChevronDown, Crosshair, Crown, Dna, Flag, Gem, GitBranch, Grid3X3,
+  AtSign, ChartNoAxesCombined, ChartSpline, ChessKnight, ChevronDown, Crosshair, Crown, Dna, Flag, Gem, GitBranch, Grid3X3,
   History, Infinity as Unlimited, LoaderCircle, Search, Swords, Timer, TrendingDown, X,
 } from 'lucide-preact'
 import { Clock } from './Clock'
@@ -17,11 +17,13 @@ import { gap, speeds } from './game'
 import { rate, winRate } from './style'
 import { BrilliantMoves } from './brilliance/BrilliantMoves'
 import type { Reviews } from './brilliance/analysis'
+import { Personality } from './personality/Personality'
 import { DNA } from './DNA'
 import './insights.css'
 
 const panels = [
   { id: 'dna', name: 'Chess DNA', Icon: Dna, Content: DNA },
+  { id: 'personality', name: 'Chess personality', Icon: ChessKnight, Content: Personality },
   { id: 'brilliants', name: 'Brilliant moves', Icon: Gem, Content: BrilliantMoves },
   { id: 'openings', name: 'Opening DNA', Icon: GitBranch, Content: Repertoire },
   { id: 'losses', name: 'Turning points', Icon: Flag, Content: Losses },

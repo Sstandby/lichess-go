@@ -4,7 +4,9 @@ import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { parseLine, type Line } from '../engine.ts'
 import { replay, type ExportGame } from '../game.ts'
-import { sacrifices, verdict } from './analysis.ts'
+import { summarize } from '../summary.ts'
+import { dna } from '../style.ts'
+import { keyOf, sacrifices, verdict, type Reviews } from './analysis.ts'
 
 const games: ExportGame[] = JSON.parse(gunzipSync(readFileSync(new URL('../thibault.json.gz', import.meta.url))).toString())
 const sample = (id: string) => replay(games.find(g => g.id === id)!, 'thibault')!
@@ -52,4 +54,24 @@ test('Stockfish lines must be exact, at target depth and contain valid UCI moves
   for (const invalid of ['lowerbound nodes', 'upperbound nodes']) assert.equal(parseLine(message.replace('nodes', invalid)), undefined)
   assert.equal(parseLine(message.replace('depth 14', 'depth 13')), undefined)
   assert.equal(parseLine(message.replace('d3c3', '---')), undefined)
+})
+
+test('Sons of Tal counts games once and only includes verified moves in the current selection', () => {
+  const first = summarize(sample('9Qtj3lw7'))
+  const second = summarize(sample('XGmiiran'))
+  const move = first.sacrifices[0]
+  const extra = { ...move, ply: move.ply + 2 }
+  const oneGame = { ...first, sacrifices: [move, extra] }
+  const reviews: Reviews = new Map()
+  const games = [oneGame, second]
+  assert.equal(dna(games, reviews).roles[0].earned, false)
+  for (const m of oneGame.sacrifices) reviews.set(keyOf(m), { verdict: 'Brilliant', lines: [] })
+  assert.equal(dna(games, reviews).roles[0].n, 1)
+  assert.equal(dna(games, reviews).roles[0].earned, false)
+  reviews.set(keyOf(second.sacrifices[0]), { verdict: 'Brilliant', lines: [] })
+  assert.equal(dna(games, reviews).role?.name, 'Sons of Tal')
+  assert.equal(dna([first], reviews).roles[0].earned, false)
+  const others = Array.from({ length: 199 }, (_, i) => ({ ...first, id: 'other-' + i, sacrifices: [] }))
+  assert.equal(dna([...games, ...others.slice(1)], reviews).role?.name, 'Sons of Tal')
+  assert.equal(dna([...games, ...others], reviews).roles[0].earned, false)
 })

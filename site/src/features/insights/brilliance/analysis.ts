@@ -47,6 +47,8 @@ export function scoreLabel(line: Line) {
   return (line.score > 0 ? '+' : '') + (line.score / 100).toFixed(2)
 }
 
+export const talGoal = (games: number) => Math.max(2, Math.ceil(games / 100))
+
 export type Reviews = Map<string, Review>
 
 export function brilliantGames(games: { sacrifices: Sacrifice[] }[], reviews: Reviews) {

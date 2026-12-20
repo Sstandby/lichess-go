@@ -5,7 +5,7 @@ import { Board } from '../../../board/Board'
 import { gameURL, label, pieces } from '../game'
 import { day, type Report } from '../shared'
 import { analyzePositions, depth } from '../engine'
-import { keyOf, scoreLabel, verdict, type Review, type Sacrifice } from './analysis'
+import { keyOf, scoreLabel, talGoal, verdict, type Review, type Sacrifice } from './analysis'
 import './brilliance.css'
 
 function Replay({ move, review, busy, scanning, check }: {
@@ -35,7 +35,7 @@ function Replay({ move, review, busy, scanning, check }: {
       <div class="brilliant-meta">{day(move.date)} · {move.result}</div>
       <h3>{label(move)}{brilliant && <em>!!</em>}</h3>
       <strong class={brilliant ? 'positive' : ''}>{review?.verdict ?? (busy ? 'Analyzing position…' : 'Sacrifice candidate')}</strong>
-      <p>{pieces[move.piece]} taken with {move.line[1]}. The exchange cost {move.cost} points of material
+      <p>Your opponent took the {pieces[move.piece].toLowerCase()} with {move.line[1]}. You gave up {move.cost} points of material
         {move.line[2] ? ` after ${move.line[2]}` : ''}.</p>
       {review ? <>
         <div class="brilliant-lines" role="group" aria-label="Replay line">
@@ -58,7 +58,7 @@ function Replay({ move, review, busy, scanning, check }: {
   </div>
 }
 
-export function BrilliantMoves({ games, reviews }: Report) {
+export function BrilliantMoves({ games, reviews, show }: Report) {
   const candidates = useMemo(() => games.flatMap(g => g.sacrifices).sort((a, b) =>
     Number(b.promising) - Number(a.promising) || Number(b.san.endsWith('+')) - Number(a.san.endsWith('+'))), [games])
   const [selected, setSelected] = useState('')
@@ -70,6 +70,7 @@ export function BrilliantMoves({ games, reviews }: Report) {
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
   const confirmed = candidates.filter(m => reviews.get(keyOf(m))?.verdict === 'Brilliant')
+  const earned = new Set(confirmed.map(m => m.id)).size >= talGoal(games.length)
   const remaining = candidates.filter(m => !reviews.has(keyOf(m)))
   const list = onlyBrilliant ? confirmed : candidates
   const current = list.find(m => keyOf(m) === selected) ?? list[0]
@@ -112,6 +113,9 @@ export function BrilliantMoves({ games, reviews }: Report) {
           <Cpu />{checked ? 'Scan remaining' : 'Scan all'} ({remaining.length})</button>}
     </div>
     <p>Find sacrifices that stand up to Stockfish’s best defense. Analysis runs on this device.</p>
+    <button class="brilliant-link" onClick={() => show('personality')}>
+      <Gem />{earned ? 'Sons of Tal earned · ' : ''}View chess personality <ArrowUpRight />
+    </button>
     {error && <p role="alert">{error}</p>}
     {!current ? <p class="ins-callout">No qualifying sacrifices in {games.length} games. Try a larger archive or another time control.</p>
       : <>
@@ -155,7 +159,7 @@ export function BrilliantMoves({ games, reviews }: Report) {
           })}
         </div>
       </>}
-    <details class="ins-note">
+    <details class="ins-note" open={!candidates.length}>
       <summary>How a move earns !!</summary>
       <p>We look for a piece taken on its destination on the next turn, with at least two points of material
         still given up after your next move. Declined offers and ordinary trades are outside this search.</p>

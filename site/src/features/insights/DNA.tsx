@@ -1,4 +1,4 @@
-import { Download } from 'lucide-preact'
+import { ArrowRight, Download } from 'lucide-preact'
 import { dna, rate } from './style'
 import { saveCard } from './card'
 import { Meter, type Report } from './shared'
@@ -29,7 +29,7 @@ function Radar({ traits }: { traits: ReturnType<typeof dna>['traits'] }) {
 }
 
 export function DNA(report: Report) {
-  const { role, traits } = dna(report.games)
+  const { role, traits } = dna(report.games, report.reviews)
   return <>
     <div class="ins-hero">
       <div>
@@ -37,7 +37,10 @@ export function DNA(report: Report) {
         <h2>{role?.name ?? 'Mixed style'}</h2>
         <p>{role ? `You ${role.rule} ${role.n} out of ${role.d} times in this sample.`
           : 'No single pattern stands out yet. Try a larger sample to see which habits persist.'}</p>
-        <button class="secondary" onClick={() => saveCard(report)}><Download />Save card</button>
+        <div class="dna-actions">
+          <button class="secondary" onClick={() => saveCard(report)}><Download />Save card</button>
+          <button class="secondary" onClick={() => report.show('personality')}>Personality <ArrowRight /></button>
+        </div>
       </div>
       <Radar traits={traits} />
     </div>
@@ -49,11 +52,13 @@ export function DNA(report: Report) {
       </details>)}
     </div>
     <details class="ins-note"><summary>How the style is chosen</summary>
-      <p>Each pattern needs five observations and two matches. We choose the highest ratio to its threshold.
+      <p>The six base styles need five observations and two matches. We choose the highest ratio to its threshold.
         These descriptive labels depend on the sample and do not measure skill.</p>
       <p>Gambler 8% material offers with check · Survivor 25% saves from −3 · Speedrunner 50% instant moves
         with time to spare · Architect 20% quiet first ten moves · Fortress 45% saves from −1 ·
         Assassin 28% wins with a checking capture.</p>
+      <p>Sons of Tal takes priority when local analysis confirms brilliant sacrifices in at least two games
+        and at least 1% of the selected games. Run the scan in Brilliant moves to check your sacrifices.</p>
     </details>
   </>
 }

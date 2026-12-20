@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import type { ExportGame } from '../src/features/insights/game'
 import { expect, test, type Page } from '@playwright/test'
 
 const headers = { 'Access-Control-Allow-Origin': '*' }
@@ -22,7 +25,7 @@ test('all sample reports fit a phone and run without a Lichess request', async (
   await expect(page.locator('.ins-summary')).toContainText('Sample archive', { timeout: 20000 })
   await expect(page.locator('.ins-kpi')).toContainText('200')
   const reports = page.getByRole('group', { name: 'Insight reports' }).getByRole('button')
-  await expect(reports).toHaveCount(12)
+  await expect(reports).toHaveCount(13)
   for (const report of await reports.all()) {
     await report.click()
     await expect(report).toHaveAttribute('aria-pressed', 'true')
@@ -257,4 +260,34 @@ test('Stockfish checks an actual sacrifice and replays the game and both engine 
   await button(page, 'Brilliant moves').click()
   await expect(page.locator('.board-mark')).toHaveText('!!')
   await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('two engine-confirmed sacrifices unlock Sons of Tal and respect time control filters', async ({ page }) => {
+  const sample: ExportGame[] = JSON.parse(gunzipSync(readFileSync('src/features/insights/thibault.json.gz')).toString())
+  const pair = sample.filter(g => g.id === '9Qtj3lw7' || g.id === 'XGmiiran')
+  pair[1].speed = 'rapid'
+  await page.route('https://lichess.org/api/games/user/**', route => route.fulfill({
+    headers, contentType: 'application/x-ndjson', body: pair.map(g => JSON.stringify(g)).join('\n'),
+  }))
+  await page.goto('./#insights?player=thibault&view=personality&speed=all')
+  await expect(page.locator('.personality-art h3')).toHaveText('Mixed style')
+  await button(page, 'Check sacrifices').click()
+  await button(page, 'Scan all (2)').click()
+  await expect(page.locator('.brilliant-summary')).toContainText('2 / 2 checked', { timeout: 20000 })
+  await button(page, 'Sons of Tal earned · View chess personality').click()
+  await expect(page.locator('.personality-art h3')).toHaveText('Sons of Tal')
+  await expect(page.locator('.tal-progress')).toContainText('Earned')
+  const download = page.waitForEvent('download')
+  await button(page, 'Save card').click()
+  const card = await download
+  expect(card.suggestedFilename()).toBe('thibault-chess-personality.png')
+  const png = readFileSync(await card.path())
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+  const controls = page.getByRole('group', { name: 'Report time control' })
+  await controls.getByRole('button', { name: /Rapid/ }).click()
+  await expect(page.locator('.tal-progress')).toContainText('1 / 2 games')
+  await expect(page.locator('.personality-art h3')).toHaveText('Mixed style')
+  await controls.getByRole('button', { name: /All/ }).click()
+  await button(page, 'Chess DNA').click()
+  await expect(page.locator('.ins-hero h2')).toHaveText('Sons of Tal')
 })

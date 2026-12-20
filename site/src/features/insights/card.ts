@@ -1,8 +1,8 @@
 import type { Report } from './shared'
 import { dna, rate } from './style'
 
-export function saveCard({ player, games, speed, group }: Report) {
-  const { role, traits } = dna(games)
+export function saveCard({ player, games, speed, group, reviews }: Report) {
+  const { role, traits } = dna(games, reviews)
   const canvas = document.createElement('canvas')
   canvas.width = 1200
   canvas.height = 720
