@@ -5,8 +5,13 @@ import { Board } from '../../../board/Board'
 import { gameURL, label, pieces } from '../game'
 import { day, type Report } from '../shared'
 import { analyzeSacrifices, depth } from '../engine'
-import { keyOf, reviewSacrifice, scoreLabel, talGoal, type Review, type Sacrifice } from './analysis'
+import { blunderDrop, groupSacrifices, keyOf, reviewSacrifice, scoreLabel, talGoal, type Review, type Sacrifice } from './analysis'
 import './brilliance.css'
+
+const filters = [
+  ['all', 'All'], ['brilliant', 'Brilliant'], ['advantage', 'Advantage'], ['blunder', 'Blunders'],
+] as const
+type Filter = typeof filters[number][0]
 
 function Replay({ move, review, busy, scanning, check }: {
   move: Sacrifice, review?: Review, busy: boolean, scanning: boolean, check: () => void
@@ -14,34 +19,41 @@ function Replay({ move, review, busy, scanning, check }: {
   const [variation, setVariation] = useState(0)
   const [step, setStep] = useState(1)
   const brilliant = review?.verdict === 'Brilliant'
+  const blunder = review?.outcome === 'blunder'
+  const advantage = review?.outcome === 'advantage'
+  const mark = brilliant ? '!!' : blunder ? '??' : undefined
   const lines = useMemo(() => {
-    const play = (tokens: string[]) => {
+    const line = (title: string, tokens: string[], score: string, start = 1) => {
       const board = new Chess(move.fen)
-      return tokens.map(token => board.move(token))
+      return { title, moves: tokens.map(token => board.move(token)), score, start }
     }
-    return [
-      { title: 'Played', moves: play(move.line), score: '' },
-      ...review?.lines.map((line, i) => ({
-        title: i === 0 ? 'Best' : 'Next best', moves: play(line.moves), score: scoreLabel(line),
-      })) ?? [],
-    ]
+    const lines = [line('Played', move.line, review ? scoreLabel(review.played) : '')]
+    if (!review) return lines
+    review.lines.forEach((choice, i) => lines.push(line(i ? 'Next best' : 'Best', choice.moves, scoreLabel(choice))))
+    if (review.played.moves.length > 1 && !review.lines.includes(review.played))
+      lines.push(line('Defense', review.played.moves, scoreLabel(review.played), 2))
+    return lines
   }, [move, review])
   const current = lines[variation]
-  return <div class="ins-split brilliant-replay">
+  return <div class="ins-split brilliant-replay" data-outcome={review?.outcome}>
     <Board key={keyOf(move)} title={`${move.color === 'white' ? 'White' : 'Black'} vs ${move.opponent}`}
       orientation={move.color} moves={current.moves} start={move.fen} playback={{ step, goTo: setStep }}
-      annotation={brilliant && step === 1 && variation !== 2 ? '!!' : undefined} />
+      annotation={step === 1 && current.moves[0].lan === move.uci ? mark : undefined} />
     <div>
       <div class="brilliant-meta">{day(move.date)} · {move.result}</div>
-      <h3>{label(move)}{brilliant && <em>!!</em>}</h3>
-      <strong class={brilliant ? 'positive' : ''}>{review?.verdict ?? (busy ? 'Analyzing position…' : 'Sacrifice candidate')}</strong>
+      <h3>{label(move)}{mark && <em>{mark}</em>}</h3>
+      <strong class={blunder ? 'negative' : brilliant || advantage ? 'positive' : ''}>
+        {blunder ? 'Blunder' : review?.verdict ?? (busy ? 'Analyzing position…' : 'Sacrifice candidate')}
+        {advantage && ' · Advantage'}
+      </strong>
       <p>Your opponent took the {pieces[move.piece].toLowerCase()} with {move.line[1]}. You gave up {move.cost} points of material
-        {move.line[2] ? ` after ${move.line[2]}` : ''}.</p>
+        {move.line[2] ? ` after ${move.line[2]}` : ''}.
+        {blunder && ` This cost you an estimated ${review.drop.toFixed(1)} percentage points in winning chances.`}</p>
       {review ? <>
         <div class="brilliant-lines" role="group" aria-label="Replay line">
-          {lines.map(({ title, moves, score }, i) =>
-            <button key={title} aria-pressed={variation === i} onClick={() => { setVariation(i); setStep(1) }}>
-              <span>{title}</span><b>{moves[0].san}</b><span>{score || 'Game'}</span>
+          {lines.map(({ title, moves, score, start }, i) =>
+            <button key={title} aria-pressed={variation === i} onClick={() => { setVariation(i); setStep(start) }}>
+              <span>{title}</span><b>{moves[start - 1].san}</b><span>{score}</span>
             </button>)}
         </div>
         <small>Stockfish 19 Lite · depth {depth} · scores for {move.color === 'white' ? 'White' : 'Black'}</small>
@@ -62,17 +74,17 @@ export function BrilliantMoves({ games, reviews, show }: Report) {
   const candidates = useMemo(() => games.flatMap(g => g.sacrifices).sort((a, b) =>
     Number(b.promising) - Number(a.promising) || Number(b.san.endsWith('+')) - Number(a.san.endsWith('+'))), [games])
   const [selected, setSelected] = useState('')
-  const [onlyBrilliant, setOnlyBrilliant] = useState(false)
+  const [filter, setFilter] = useState<Filter>('all')
   const [page, setPage] = useState(0)
   const [active, setActive] = useState('')
   const [error, setError] = useState('')
   const preview = useRef<HTMLDivElement>(null)
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
-  const confirmed = candidates.filter(m => reviews.get(keyOf(m))?.verdict === 'Brilliant')
-  const earned = new Set(confirmed.map(m => m.id)).size >= talGoal(games.length)
-  const remaining = candidates.filter(m => !reviews.has(keyOf(m)))
-  const list = onlyBrilliant ? confirmed : candidates
+  const groups = groupSacrifices(candidates, reviews)
+  const earned = new Set(groups.brilliant.map(m => m.id)).size >= talGoal(games.length)
+  const { remaining } = groups
+  const list = groups[filter]
   const current = list.find(m => keyOf(m) === selected) ?? list[0]
   const pageSize = 6
   const checked = candidates.length - remaining.length
@@ -99,10 +111,10 @@ export function BrilliantMoves({ games, reviews, show }: Report) {
     }
   }
 
-  function browse(brilliant: boolean, page: number) {
-    setOnlyBrilliant(brilliant)
+  function browse(filter: Filter, page: number) {
+    setFilter(filter)
     setPage(page)
-    setSelected(keyOf((brilliant ? confirmed : candidates)[page * pageSize]))
+    setSelected(keyOf(groups[filter][page * pageSize]))
   }
 
   return <>
@@ -120,11 +132,9 @@ export function BrilliantMoves({ games, reviews, show }: Report) {
     {!current ? <p class="ins-callout">No qualifying sacrifices in {games.length} games. Try a larger archive or another time control.</p>
       : <>
         <div class="brilliant-summary">
-          <div class="ins-controls">
-            <button aria-pressed={!onlyBrilliant} onClick={() => browse(false, 0)}>All <span>{candidates.length}</span></button>
-            <button aria-pressed={onlyBrilliant} disabled={!confirmed.length} onClick={() => browse(true, 0)}>
-              <Gem />Brilliant <span>{confirmed.length}</span>
-            </button>
+          <div class="ins-controls" role="group" aria-label="Filter sacrifices">
+            {filters.map(([id, name]) => <button key={id} aria-pressed={filter === id} disabled={!groups[id].length}
+              onClick={() => browse(id, 0)}>{name} <span>{groups[id].length}</span></button>)}
           </div>
           <small role="status">{checked} / {candidates.length} checked</small>
         </div>
@@ -134,12 +144,13 @@ export function BrilliantMoves({ games, reviews, show }: Report) {
             busy={active === keyOf(current)} scanning={!!active} check={() => void scan([current])} />
         </div>
         <div class="ins-heading">
-          <h3>{onlyBrilliant ? 'Brilliant sacrifices' : 'Sacrifices'}</h3>
+          <h3>{filter === 'all' ? 'Sacrifices' : filter === 'advantage' ? 'Sacrifices with an advantage'
+            : filter === 'blunder' ? 'Blunders' : 'Brilliant sacrifices'}</h3>
           {list.length > pageSize && <div class="bar">
-            <button class="icon" disabled={!page} aria-label="Previous sacrifices" onClick={() => browse(onlyBrilliant, page - 1)}><ChevronLeft /></button>
+            <button class="icon" disabled={!page} aria-label="Previous sacrifices" onClick={() => browse(filter, page - 1)}><ChevronLeft /></button>
             <small>{page + 1} / {Math.ceil(list.length / pageSize)}</small>
             <button class="icon" disabled={(page + 1) * pageSize >= list.length} aria-label="Next sacrifices"
-              onClick={() => browse(onlyBrilliant, page + 1)}><ChevronRight /></button>
+              onClick={() => browse(filter, page + 1)}><ChevronRight /></button>
           </div>}
         </div>
         <div class="brilliant-list">
@@ -154,18 +165,24 @@ export function BrilliantMoves({ games, reviews, show }: Report) {
               <b>{label(m)}</b>
               <span>{m.opponent}<small>{day(m.date)} · {m.result}</small></span>
               {active === key ? <LoaderCircle class="spin" /> : review?.verdict === 'Brilliant' ? <em>!! Brilliant</em>
+                : review?.outcome === 'blunder' ? <em class="negative">?? Blunder</em>
+                : review?.outcome === 'advantage' ? <small class="positive">Advantage</small>
                 : <small>{review ? 'Checked' : 'Unchecked'}</small>}
             </button>
           })}
         </div>
       </>}
     <details class="ins-note" open={!candidates.length}>
-      <summary>How a move earns !!</summary>
+      <summary>How we score sacrifices</summary>
       <p>We look for a piece taken on its destination on the next turn, with at least two points of material
         still given up after your next move. Declined offers and ordinary trades are outside this search.</p>
-      <p>Stockfish must rank the move first at depth {depth}, score it at least −0.50 and prefer it by at least 0.80.
+      <p><b>Brilliant (!!)</b> · Stockfish must rank the move first at depth {depth}, score it at least −0.50 and prefer it by at least 0.80.
         A forced mate beats a numerical score. We exclude forced moves and positions where the alternative
         also forces mate or scores +3.00 or better.</p>
+      <p><b>Blunder (??)</b> · Your move lost at least {blunderDrop} percentage points in estimated winning chances
+        compared with the best move. We use the <a href="https://lichess.org/page/accuracy" target="_blank" rel="noreferrer">Lichess Win% formula</a>.</p>
+      <p><b>Advantage</b> · Your move left you at +1.00 or better or with a forced mate, without a blunder.
+        A brilliant can also leave an advantage. Played shows the actual game, with the score against best defense.</p>
       <p>This is a lichess-go classification. Archived evaluations help order candidates. Only a local engine
         check earns the mark. Leaving this report pauses the scan. Results last until you start another archive or reload.</p>
     </details>

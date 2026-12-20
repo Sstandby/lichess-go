@@ -15,6 +15,8 @@
 .brilliant-replay p { margin: 9px 0 14px; }
 .brilliant-replay em, .brilliant-list em { color: var(--good); font-weight: 690; }
 .brilliant-replay h3 em { padding-left: 4px; }
+.brilliant-replay[data-outcome=blunder] em { color: var(--bad); }
+.brilliant-replay[data-outcome=blunder] .board-mark { background: #ae3737; }
 .brilliant-lines { border-block: 1px solid var(--line); padding: 5px 0; margin-bottom: 5px; }
 .brilliant-lines button {
   width: 100%; display: grid; grid-template-columns: 1.15fr 1fr 60px; padding: 7px 10px;
@@ -42,6 +44,10 @@
   .ins-panel .brilliant-replay { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .brilliant-list button { grid-template-columns: minmax(74px, auto) minmax(0, 1fr) auto; padding-inline: 6px; }
   .brilliant-list img { display: none; }
+}
+@container (max-width: 425px) {
+  .brilliant-summary .ins-controls { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .brilliant-summary .ins-controls button { justify-content: space-between; }
 }
 .brilliant-link { margin-top: 8px; font-size: 13px; color: var(--selected); }
 .brilliant-link:hover { text-decoration: underline; }

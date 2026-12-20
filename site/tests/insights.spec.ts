@@ -245,6 +245,8 @@ test('Stockfish checks an actual sacrifice and replays the game and both engine 
   await button(page, 'Check move').click()
   await expect(page.locator('.board-mark')).toHaveText('!!', { timeout: 20000 })
   await expect(page.locator('.brilliant-replay h3')).toHaveText('18. Bxb7+!!')
+  await expect(button(page, 'Advantage 1')).toBeEnabled()
+  await expect(button(page, 'Brilliant 1')).toBeEnabled()
   await expect(page.getByRole('link', { name: 'Open game', exact: true })).toHaveAttribute('href', 'https://lichess.org/9Qtj3lw7/white#35')
   await button(page, 'Next move').click()
   await expect(page.locator('.playback')).toContainText('18... Nxb7')
@@ -262,13 +264,33 @@ test('Stockfish checks an actual sacrifice and replays the game and both engine 
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
-test('two engine-confirmed sacrifices unlock Sons of Tal and respect time control filters', async ({ page }) => {
+async function sacrificeArchive(page: Page, ids: string[], rapid?: string) {
   const sample: ExportGame[] = JSON.parse(gunzipSync(readFileSync('src/features/insights/thibault.json.gz')).toString())
-  const pair = sample.filter(g => g.id === '9Qtj3lw7' || g.id === 'XGmiiran')
-  pair[1].speed = 'rapid'
+  const games = sample.filter(g => ids.includes(g.id))
+  if (rapid) games.find(g => g.id === rapid)!.speed = 'rapid'
   await page.route('https://lichess.org/api/games/user/**', route => route.fulfill({
-    headers, contentType: 'application/x-ndjson', body: pair.map(g => JSON.stringify(g)).join('\n'),
+    headers, contentType: 'application/x-ndjson', body: games.map(g => JSON.stringify(g)).join('\n'),
   }))
+}
+
+test('a blunder outside the top two lines has its own evaluation and playable defense', async ({ page }) => {
+  await sacrificeArchive(page, ['PdWk045b'])
+  await page.goto('./#insights?player=thibault&view=brilliants')
+  await button(page, 'Check move').click()
+  await expect(page.locator('.board-mark')).toHaveText('??', { timeout: 20000 })
+  await button(page, 'Blunders 1').click()
+  await expect(button(page, 'Advantage 0')).toBeDisabled()
+  await expect(page.locator('.brilliant-replay')).toContainText('29.6 percentage points')
+  await expect(page.getByRole('button', { name: /^Played/ })).toContainText('-5.20')
+  await page.getByRole('button', { name: /^Defense/ }).click()
+  await expect(page.locator('.playback')).toContainText('29...')
+  await expect(page.locator('.board-mark')).toHaveCount(0)
+  await page.getByRole('button', { name: /^Best/ }).click()
+  await expect(page.locator('.playback')).toContainText('29. Bxg6')
+})
+
+test('two engine-confirmed sacrifices unlock Sons of Tal and respect time control filters', async ({ page }) => {
+  await sacrificeArchive(page, ['9Qtj3lw7', 'XGmiiran'], 'XGmiiran')
   await page.goto('./#insights?player=thibault&view=personality&speed=all')
   await expect(page.locator('.personality-art h3')).toHaveText('Mixed style')
   await button(page, 'Check sacrifices').click()

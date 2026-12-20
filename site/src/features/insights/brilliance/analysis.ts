@@ -63,6 +63,20 @@ export const talGoal = (games: number) => Math.max(2, Math.ceil(games / 100))
 
 export type Reviews = Map<string, Review>
 
+export function groupSacrifices(candidates: Sacrifice[], reviews: Reviews) {
+  const brilliant: Sacrifice[] = [], advantage: Sacrifice[] = [], blunder: Sacrifice[] = [], remaining: Sacrifice[] = []
+  for (const move of candidates) {
+    const review = reviews.get(keyOf(move))
+    if (!review) remaining.push(move)
+    else {
+      if (review.verdict === 'Brilliant') brilliant.push(move)
+      if (review.outcome === 'advantage') advantage.push(move)
+      if (review.outcome === 'blunder') blunder.push(move)
+    }
+  }
+  return { all: candidates, brilliant, advantage, blunder, remaining }
+}
+
 export function brilliantGames(games: { sacrifices: Sacrifice[] }[], reviews: Reviews) {
   return games.filter(g => g.sacrifices.some(m => reviews.get(keyOf(m))?.verdict === 'Brilliant')).length
 }
