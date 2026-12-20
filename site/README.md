@@ -123,9 +123,11 @@ on [Lichess](https://lichess.org/account/security).
   eligible games. **Save card** creates a PNG on your device.
 - [Chess personality](https://sstandby.github.io/lichess-go/#insights?view=personality)
   shows which patterns qualified, how often they occurred and the threshold
-  for each. Save the illustrated card or check your sacrifices for **Sons of Tal**.
+  for each. Check your sacrifices to see how often they left you better or
+  cost you winning chances. Save the illustrated card with your results.
 - [Brilliant moves](https://sstandby.github.io/lichess-go/#insights?view=brilliants)
-  lets you replay sacrifices and compare what you played with two engine lines.
+  lets you filter sacrifices by outcome, replay them and compare your
+  decisions with Stockfish’s top choices.
 - **Opening DNA** follows exact moves from the starting position. Choose
   a side and follow the branches. Compare a position with peers or masters,
   practice a continuation or send the moves to **Opening finder** to search
@@ -173,15 +175,35 @@ supplies evaluations and error annotations. The playground assigns its own
 3. The alternative cannot also force mate for the player or score +3.00 or
    higher. A different engine or search depth can change the result.
 
-Select **Brilliant** to see the confirmed moves. Switch between **Played**,
-**Best** and **Next best** to step through the lines. **Open game** takes
-you to that move on Lichess.
+Select **Brilliant** to see the confirmed moves. **Played** replays the game
+with the score your move gets against the best defense. Compare **Best**
+and **Next best** to see the alternatives. If your move falls outside
+those lines, Stockfish evaluates it separately. Select **Defense** to
+replay the engine's reply or **Open game** to visit the position on Lichess.
 
-**Sons of Tal** takes priority over the six base personalities when you have
-a brilliant sacrifice in at least two different games and at least 1% of
-the selection. That means two games out of 200 or five out of 500. Several
-brilliant moves in a single game count once. The other qualifying styles
-remain visible in **Chess personality**.
+### What your sacrifices say about your style
+
+In **Chess personality**, choose **Check sacrifices**, then **Scan all**.
+Each accepted sacrifice counts once, including multiple sacrifices in the
+same game. A partial scan shows rates for the checked moves. Both special
+styles require a complete scan of at least eight sacrifices in the current
+selection. Changing the filters recalculates the rates.
+
+| Style | Minimum share | What counts |
+| --- | --- | --- |
+| **Sons of Tal** | 25% | The sacrifice leaves you at +1.00 or better or forces mate for you, without a blunder. |
+| **The Blunderfather** | 50% | The sacrifice costs at least 20 percentage points in estimated winning chances compared with the best move. |
+
+For example, two favorable sacrifices out of eight earn **Sons of Tal**.
+If four of the eight were blunders, **The Blunderfather** takes priority.
+Otherwise, when neither threshold is reached, the base style stays in place.
+
+The **Advantage** and **Blunders** filters show the moves behind those rates.
+We use the [Lichess Win% formula](https://lichess.org/page/accuracy) for
+centipawn scores and 100% or 0% for forced mates. The thresholds and labels
+belong to lichess-go. A brilliant sacrifice can save a draw, and an advantage
+can survive a move that Stockfish ranks second. The game result has no
+effect on either rate.
 
 ### Train from your games
 
