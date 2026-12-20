@@ -1,3 +1,4 @@
+import { sacrifices } from './brilliance/analysis.ts'
 import { type Game, type Ply, isError } from './game.ts'
 import { pieceActivity, style, tendencies } from './style.ts'
 import { clockStats, loss, opponents } from './trends.ts'
@@ -47,7 +48,7 @@ export function summarize(game: Game) {
     line: moves.slice(0, 48).map(m => m.san),
     openingErrors: us.filter(m => m.ply <= 40 && isError(m)).map(m => m.ply),
     suggestions: moves.slice(0, 40).flatMap(m => m.best ? [{ ply: m.ply, best: m.best }] : []),
-    mistakes: mistakes(game), prediction: prediction(game),
+    sacrifices: sacrifices(game), mistakes: mistakes(game), prediction: prediction(game),
   }
 }
 
