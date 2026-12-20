@@ -69,6 +69,8 @@ by opening moves, look up a player, solve today's puzzle or recommend
 practice from recent games. [Chess insights](https://sstandby.github.io/lichess-go/#insights)
 lets you explore a repertoire, review turning points and train on positions
 from past games. Analyze recent games or [your entire standard chess history](https://sstandby.github.io/lichess-go/#playground/analyze-your-entire-history).
+Explore your [chess personality](https://sstandby.github.io/lichess-go/#insights?view=personality)
+or [review sacrifices with Stockfish](https://sstandby.github.io/lichess-go/#insights?view=brilliants).
 Start with the included sample or sign in to Lichess if your browser needs
 authorization to export games.
 

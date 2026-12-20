@@ -121,6 +121,11 @@ on [Lichess](https://lichess.org/account/security).
 
 - **Chess DNA** shows six tendencies. Expand a trait to see its formula and
   eligible games. **Save card** creates a PNG on your device.
+- [Chess personality](https://sstandby.github.io/lichess-go/#insights?view=personality)
+  shows which patterns qualified, how often they occurred and the threshold
+  for each. Save the illustrated card or check your sacrifices for **Sons of Tal**.
+- [Brilliant moves](https://sstandby.github.io/lichess-go/#insights?view=brilliants)
+  lets you replay sacrifices and compare what you played with two engine lines.
 - **Opening DNA** follows exact moves from the starting position. Choose
   a side and follow the branches. Compare a position with peers or masters,
   practice a continuation or send the moves to **Opening finder** to search
@@ -144,6 +149,39 @@ on [Lichess](https://lichess.org/account/security).
 - **Progress** compares the recent and earlier halves of an **All games**
   report. For a fixed limit it compares two consecutive groups of up to
   100 games each.
+
+### Find your brilliant moves
+
+Choose **Check move** for one position or **Scan all** for every candidate
+in the selected games. The first scan loads Stockfish 19 Lite. It runs
+locally, one position at a time, including games without prior analysis.
+**Stop scan** keeps finished checks. To continue, select **Scan remaining**.
+Switching reports stops the scan. Results survive report and filter changes
+until you start a new archive or reload the page.
+
+The [Lichess move analysis format](https://github.com/lichess-org/api/blob/master/doc/specs/schemas/GameMoveAnalysis.yaml)
+supplies evaluations and error annotations. The playground assigns its own
+**!!** mark using these rules.
+
+1. The opponent captures the moved piece on its destination on the next
+   turn. The player still gives up at least two points of material after
+   their next move. Declined sacrifices are outside this search.
+2. At depth 14, Stockfish ranks the played move first with an evaluation
+   of at least −0.50 from the player's side. There must be an alternative,
+   and the first move must lead it by at least 0.80. A forced mate for
+   the player outranks a numerical score.
+3. The alternative cannot also force mate for the player or score +3.00 or
+   higher. A different engine or search depth can change the result.
+
+Select **Brilliant** to see the confirmed moves. Switch between **Played**,
+**Best** and **Next best** to step through the lines. **Open game** takes
+you to that move on Lichess.
+
+**Sons of Tal** takes priority over the six base personalities when you have
+a brilliant sacrifice in at least two different games and at least 1% of
+the selection. That means two games out of 200 or five out of 500. Several
+brilliant moves in a single game count once. The other qualifying styles
+remain visible in **Chess personality**.
 
 ### Train from your games
 
