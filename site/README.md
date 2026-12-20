@@ -83,13 +83,31 @@ select **Insights** on a player's profile. The sample shows 200 real blitz
 games played by thibault between September and December 2026. It is labeled
 separately and never replaces a failed lookup.
 
-Enter a username, choose one time control and request 100, 200, 300 or 500
-games. Check **Games older than 90 days** before analyzing to revisit older
-decisions. The [archive reader](../examples/insights/archive.go) streams
-completed standard games. A browser worker replays legal moves. The report
-shows how many games were usable and how many included evaluations.
-Change the opponent rating filter to compare results against stronger,
-similarly rated or lower-rated players without downloading the games again.
+Enter a username or paste a Lichess profile URL. Select a time control and
+100, 200, 300 or 500 games, then choose **Analyze**. The report shows how
+many games were usable and how many included evaluations.
+
+### Analyze your entire history
+
+Choose [All time controls and All games](https://sstandby.github.io/lichess-go/#insights?speed=all&limit=all)
+and leave **Games older than 90 days** unchecked. For a complete blitz history,
+choose **Blitz** and **All games**. The two controls work independently.
+The [archive reader](../examples/insights/archive.go) requests finished
+standard games, both rated and casual. It skips duplicates, variants and
+games that cannot be replayed from the starting position.
+
+The export starts with your newest games. Keep the tab open while the
+counter and earliest date update. Large histories can take time and use
+considerable browser memory. **Use results so far** stops the export and
+keeps a report marked **Partial history**. Canceling with **×** discards it.
+If the connection fails after games arrive, the report also shows a
+partial history warning.
+
+For a mixed archive, select a time control above the totals to see its
+results separately. Each count shows the number of games in that time
+control before filtering by opponent strength. Neither filter downloads
+the archive again. Averages across time controls combine different rating
+pools. Peer comparisons require one time control.
 
 Some browsers receive a missing archive or authorization error from Lichess.
 **Sign in with Lichess** starts an optional OAuth login without extra scopes.
@@ -119,9 +137,13 @@ on [Lichess](https://lichess.org/account/security).
   to inspect a turn and open that move on Lichess.
 - **Your nemesis** groups observed opponent moves. Categories can overlap.
 - **GM match** compares move frequencies with ten grandmasters from the
-  December 2024 World Rapid and Blitz broadcasts. Strength is excluded.
-- **Progress** uses two consecutive groups of 100 games, or two equal
-  smaller groups when fewer games are available.
+  December 2024 World Rapid and Blitz broadcasts. The first percentage is
+  the selected player’s frequency and the second is the grandmaster’s.
+  Checks and captures use the average share of moves per game. The other
+  rows use the share of games. Strength is excluded.
+- **Progress** compares the recent and earlier halves of an **All games**
+  report. For a fixed limit it compares two consecutive groups of up to
+  100 games each.
 
 ### Train from your games
 

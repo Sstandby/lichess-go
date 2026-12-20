@@ -68,8 +68,9 @@ Try the [interactive examples](https://sstandby.github.io/lichess-go/#opening) t
 by opening moves, look up a player, solve today's puzzle or recommend
 practice from recent games. [Chess insights](https://sstandby.github.io/lichess-go/#insights)
 lets you explore a repertoire, review turning points and train on positions
-from past games. Start with the included sample or sign in to Lichess if
-your browser needs authorization to export games.
+from past games. Analyze recent games or [your entire standard chess history](https://sstandby.github.io/lichess-go/#playground/analyze-your-entire-history).
+Start with the included sample or sign in to Lichess if your browser needs
+authorization to export games.
 
 | Task | Start with | Example or guide |
 | --- | --- | --- |
