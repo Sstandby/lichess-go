@@ -33,17 +33,24 @@ export function recurring(games: Summary[], reviews: Reviews) {
   }
 
   const leads = games.filter(g => g.ahead)
-  add('Missed wins', leads.filter(g => g.result !== 'win').map(game => ({ game, move: game.loss?.move })),
+  add('Missed wins', leads.filter(g => g.result !== 'win').map(game => ({ game, move: game.lastLead })),
     leads.length, 'games with a +3.00 advantage or forced mate ended in a draw or loss',
     'Replay the last winning position and compare forcing moves before exchanging pieces.')
+  const level = games.filter(g => g.levelEndgame)
+  add('Lost equal endgames', level.filter(g => g.result === 'loss').map(game => ({ game, move: game.levelEndgame })),
+    level.length, 'games with an endgame evaluation within half a pawn ended in a loss',
+    'From the last level position, identify the opponent’s threat before pushing a pawn.')
   const clock = games.filter(g => g.timed || g.initial != null || g.status === 'outoftime')
   add('Lost on time', clock.filter(g => g.status === 'outoftime' && g.result === 'loss').map(game => ({ game, move: game.loss?.move })),
     clock.length, 'timed games ended with your flag falling',
     'Find the first long think that left you short of time. Set a clock target for that move.')
   const timeTrouble = games.filter(g => g.timed && g.analyzed && g.initial)
-  add('Blunders in time trouble', timeTrouble.filter(g => g.time.blunders.some(t => t < .1)).map(game => ({ game })),
+  add('Blunders in time trouble', timeTrouble.filter(g => g.time.rushed).map(game => ({ game, move: game.time.rushed })),
     timeTrouble.length, 'analyzed games with clocks had a blunder below 10% of your starting time',
     'Review the moves just before time trouble. Look for a simpler continuation while you still have time.')
+  add('Blunders with time left', timeTrouble.filter(g => g.time.unhurried).map(game => ({ game, move: game.time.unhurried })),
+    timeTrouble.length, 'analyzed games with clocks had a blunder with over half your starting time left',
+    'Use a few extra seconds to check what your opponent can capture after your intended move.')
 
   const phases = [
     ['Opening', 'Check the first move where your development fell behind. Try the position again without the engine.'],

@@ -40,6 +40,10 @@ function assessedPhases(moves: Ply[]) {
   return [...phases].map(([phase, error]) => ({ phase, error }))
 }
 
+function moveLabel(move?: Ply) {
+  return move && { ply: move.ply, san: move.san }
+}
+
 // Keep full positions only for drills. A long archive can contain millions of plies.
 export function summarize(game: Game) {
   const { moves, us, theirs, ...info } = game
@@ -53,6 +57,8 @@ export function summarize(game: Game) {
     errors: us.filter(isError).length, blunders: us.filter(m => m.judgment === 'Blunder').length,
     endings: endings.length, precise: endings.filter(m => m.drop! <= 50).length,
     loss: lost && { reason: lost.reason, move: { ply: lost.move.ply, san: lost.move.san } },
+    lastLead: info.ahead && info.result !== 'win' ? moveLabel(moves.findLast(m => (m.cp ?? 0) >= 300)) : undefined,
+    levelEndgame: moveLabel(moves.findLast(m => m.phase === 'Endgame' && Math.abs(m.cp ?? Infinity) <= 50)),
     opponents: opponents.filter(([, , matches]) => matches(game)).map(([name]) => name),
     firstTwo: us.length >= 2 ? us[0].san + ' ' + us[1].san : undefined,
     line: moves.slice(0, 48).map(m => m.san),

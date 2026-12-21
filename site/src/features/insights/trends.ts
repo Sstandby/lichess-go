@@ -87,9 +87,15 @@ export function clockStats(g: Game) {
   const opening = spent.filter(m => m.phase === 'Opening').reduce((n, m) => n + m.spent!, 0)
   const end = g.us.find(m => m.phase === 'Endgame' && m.remaining != null)
   const blunders: number[] = []
+  let rushed: MoveLabel | undefined, unhurried: MoveLabel | undefined
   let long = 0, snap = 0
   for (const [index, m] of g.us.entries()) {
-    if (g.initial && m.judgment === 'Blunder' && m.remaining != null) blunders.push(m.remaining / g.initial)
+    if (g.initial && m.judgment === 'Blunder' && m.remaining != null) {
+      const fraction = m.remaining / g.initial
+      blunders.push(fraction)
+      if (fraction < .1) rushed ??= { ply: m.ply, san: m.san }
+      if (fraction > .5) unhurried ??= { ply: m.ply, san: m.san }
+    }
     const next = g.us[index + 1]?.spent
     if ((m.spent ?? 0) >= 40 && next != null) {
       long++
@@ -98,7 +104,7 @@ export function clockStats(g: Game) {
   }
   return {
     turns: spent.length, seconds, opening: seconds ? opening / seconds : undefined,
-    end: end?.remaining, blunders, long, snap,
+    end: end?.remaining, blunders, rushed, unhurried, long, snap,
   }
 }
 

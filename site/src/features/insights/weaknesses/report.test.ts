@@ -80,6 +80,20 @@ test('non-wins after an advantage include draws, while timeouts stay separate fr
   assert.equal(patterns.find(r => r.name === 'Lost on time')?.entries.length, 2)
 })
 
+test('clock errors, missed wins and level endings link to their own positions in the same game', () => {
+  const blunder = { eval: -200, judgment: { name: 'Blunder' } }
+  const g = summary({ analysis: [{ eval: 310 }, {}, blunder, { eval: 14 }, blunder],
+    division: { middle: 1, end: 3 }, clock: { initial: 60, increment: 0 },
+    clocks: [6000, 6000, 5000, 5000, 400], status: 'outoftime' })
+  const patterns = recurring(games(g, 'loss', 'loss'), new Map())
+  const ply = (name: string) => patterns.find(r => r.name === name)?.entries[0].move?.ply
+  assert.equal(ply('Missed wins'), 1)
+  assert.equal(ply('Blunders with time left'), 3)
+  assert.equal(ply('Lost equal endgames'), 4)
+  assert.equal(ply('Blunders in time trouble'), 5)
+  assert.equal(ply('Lost on time'), 7)
+})
+
 test('matchups compare the selected games and skip unknown ratings and universal groups', () => {
   const base = summary()
   const sample = [...games({ ...base, opponents: ['Tactical'] }, 'loss', 'loss', 'draw'),
