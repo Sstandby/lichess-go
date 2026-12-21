@@ -1,0 +1,97 @@
+.weakness-title, .weakness-index, .opening-filters, .opening-search, .opening-actions, .opening-legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.weakness-title, .opening-search { justify-content: space-between; }
+.weaknesses .ins-controls { margin: 0; }
+.weakness-title img, .opening-ranking img { width: 17px; height: 17px; }
+.weakness-index { margin: 12px 0 22px; column-gap: 18px; }
+.weakness-index button, .opening-actions button:not(.secondary), .opening-ranking .more-results {
+  font-size: 13px; color: var(--selected); gap: 4px;
+}
+.weakness-index button:hover, .opening-actions button:not(.secondary):hover, .opening-ranking .more-results:hover {
+  text-decoration: underline;
+}
+.weaknesses h3[tabindex], .opening-focus, .opening-extra, .opening-review { scroll-margin-top: calc(var(--bar) + 76px); }
+.weaknesses .ins-row summary { grid-template-columns: 16px minmax(0, 1.6fr) 1fr 54px 62px; }
+.weaknesses .ins-row .ins-meter i { background: var(--warm); }
+.weaknesses .ins-row summary b { font-size: 13px; }
+.weaknesses .ins-row p { margin-bottom: 8px; }
+.weaknesses .ins-heading + p { margin-bottom: 8px; }
+.opening-filters { padding-top: 18px; border-top: 1px solid var(--line); }
+.opening-filters .ins-controls { margin-right: auto; }
+.opening-review {
+  margin: 16px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(286px, 38%);
+  align-items: center; gap: clamp(20px, 4cqi, 48px); background: var(--surface);
+  border: 1px solid var(--line); padding: clamp(18px, 3cqi, 32px); border-radius: 12px;
+}
+.opening-review > div { min-width: 0; }
+.ins-panel .opening-verdict h3 {
+  font-size: clamp(22px, 3.4cqi, 34px); line-height: 1.15; letter-spacing: -.038em;
+  font-weight: 620; text-wrap: balance; margin: 9px 0 22px;
+}
+.opening-score { display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.45; }
+.opening-score strong { font-size: clamp(28px, 4.4cqi, 44px); line-height: 1; letter-spacing: -.055em; font-weight: 590; }
+.opening-score small { display: block; font-size: 12px; }
+.opening-score > span { margin-left: auto; font: 520 13px var(--mono); white-space: nowrap; }
+.opening-record { height: 9px; border-radius: 3px; overflow: hidden; display: flex; margin: 16px 0 8px; }
+.opening-record i:nth-child(1), .opening-legend span:nth-child(1)::before { background: var(--good); }
+.opening-record i:nth-child(2), .opening-legend span:nth-child(2)::before { background: var(--muted); }
+.opening-record i:nth-child(3), .opening-legend span:nth-child(3)::before { background: var(--bad); }
+.opening-legend { font-size: 12px; color: var(--soft); gap: 14px; }
+.opening-legend span::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; }
+.ins-panel .opening-verdict p { margin: 18px 0; font-size: 13px; }
+.opening-verdict b { color: var(--warm); font-weight: 550; }
+.opening-actions { gap: 15px; }
+.opening-actions .secondary { background: var(--bg); }
+.opening-extra { margin-top: 18px; }
+.opening-extra > button { color: var(--selected); font-size: 13px; margin-bottom: 14px; }
+.opening-extra h3 { margin-bottom: 8px; }
+.opening-notation { display: flex; flex-wrap: wrap; gap: 2px; margin: -10px 0 22px; }
+.opening-notation button { padding: 4px 5px; font: 500 13px var(--mono); color: var(--soft); border-radius: 4px; }
+.opening-notation button:hover, .opening-notation button[aria-pressed=true] { color: var(--selected); background: var(--selection); }
+.opening-review .board-title strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.opening-review .board-title { margin-bottom: 5px; }
+.opening-review .move-controls .icon { width: 29px; }
+.opening-review .playback span { font-size: 11px; }
+.opening-review .preview + small { display: block; font-size: 12px; text-align: center; }
+.opening-search { margin: 22px 0 14px; }
+.opening-search .ins-player { max-width: 240px; padding: 0 10px; gap: 6px; }
+.opening-search .ins-player input { height: 33px; font-size: 13px; }
+.opening-search label:last-child { display: flex; align-items: center; gap: 7px; color: var(--soft); font-size: 13px; cursor: pointer; }
+.opening-search input[type=checkbox] { height: 15px; width: 15px; accent-color: var(--accent); }
+.opening-ranking > :not(.more-results) {
+  display: grid; grid-template-columns: minmax(0, 1fr) 54px 63px 79px 15px; gap: 12px;
+  align-items: center; width: 100%; text-align: right; padding: 11px 10px;
+}
+.opening-ranking > div { color: var(--muted); font-size: 12px; }
+.opening-ranking > button:not(.more-results) { border-top: 1px solid var(--line); font: 490 13px var(--mono); }
+.opening-ranking > button:hover { background: var(--surface); }
+.opening-ranking > button[aria-pressed=true] { background: var(--selection); color: var(--selected); border-radius: 6px; border-color: transparent; }
+.opening-ranking span:first-child { display: flex; align-items: center; gap: 8px; text-align: left; }
+.opening-ranking button span:first-child { font: 520 14px/1.45 Geist, sans-serif; overflow-wrap: anywhere; }
+.opening-ranking img { flex: none; }
+.opening-ranking .more-results, .opening-missing { display: block; margin-top: 12px; }
+@container (max-width: 630px) {
+  .opening-review { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .opening-review > div:last-child { width: min(100%, 340px); justify-self: center; }
+  .weaknesses .ins-row summary { grid-template-columns: 15px 1fr 46px 60px; gap: 6px; }
+  .weaknesses .ins-row .ins-meter { display: none; }
+}
+@container (max-width: 540px) {
+  .opening-ranking > :not(.more-results) { grid-template-columns: minmax(0, 1fr) 44px 58px 12px; gap: 6px; padding-inline: 4px; }
+  .opening-ranking span:nth-child(4) { display: none; }
+  .opening-ranking button span:first-child { font-size: 13px; }
+  .opening-ranking img { width: 14px; height: 14px; }
+  .opening-filters .ins-controls button { padding-inline: 8px; }
+  .opening-filters .ins-controls { width: 100%; }
+  .opening-score { flex-wrap: wrap; gap: 8px; }
+  .opening-legend { gap: 8px; }
+  .opening-review { padding: 14px; }
+  .opening-verdict .ins-kicker { font-size: 11px; }
+  .opening-actions { gap: 12px; }
+  .weakness-index small { flex-basis: 100%; }
+}
+@container (max-width: 315px) {
+  .opening-review .move-controls { position: static; transform: none; }
+  .opening-review .move-controls .icon { width: 26px; }
+}

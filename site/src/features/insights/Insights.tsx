@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import {
   AtSign, ChartNoAxesCombined, ChartSpline, ChessKnight, ChevronDown, Crosshair, Crown, Dna, Flag, Gem, GitBranch, Grid3X3,
-  History, Infinity as Unlimited, LoaderCircle, Search, Swords, Timer, TrendingDown, X,
+  History, Infinity as Unlimited, LoaderCircle, ScanSearch, Search, Swords, Timer, TrendingDown, X,
 } from 'lucide-preact'
 import { Clock } from './Clock'
 import { PieceMap } from './PieceMap'
@@ -19,12 +19,14 @@ import { BrilliantMoves } from './brilliance/BrilliantMoves'
 import type { Reviews } from './brilliance/analysis'
 import { Personality } from './personality/Personality'
 import { DNA } from './DNA'
+import { Weaknesses } from './weaknesses/Weaknesses'
 import './insights.css'
 
 const panels = [
   { id: 'dna', name: 'Chess DNA', Icon: Dna, Content: DNA },
   { id: 'personality', name: 'Chess personality', Icon: ChessKnight, Content: Personality },
   { id: 'brilliants', name: 'Brilliant moves', Icon: Gem, Content: BrilliantMoves },
+  { id: 'weaknesses', name: 'Weaknesses', Icon: ScanSearch, Content: Weaknesses },
   { id: 'openings', name: 'Opening DNA', Icon: GitBranch, Content: Repertoire },
   { id: 'losses', name: 'Turning points', Icon: Flag, Content: Losses },
   { id: 'tilt', name: 'Tilt detector', Icon: TrendingDown, Content: Tilt },
@@ -47,7 +49,13 @@ function Reports({ active, show }: { active: string, show: (id: string) => void 
   useLayoutEffect(() => {
     const el = list.current!
     const button = el.querySelector<HTMLButtonElement>('[aria-pressed=true]')!
-    if (el.scrollWidth > el.clientWidth) el.scrollLeft = button.offsetLeft - (el.clientWidth - button.offsetWidth) / 2
+    const center = () => {
+      if (el.scrollWidth > el.clientWidth) el.scrollLeft = button.offsetLeft - (el.clientWidth - button.offsetWidth) / 2
+    }
+    center()
+    const resize = new ResizeObserver(center)
+    resize.observe(el)
+    return () => resize.disconnect()
   }, [active])
   return <div class="ins-nav">
     <div ref={list} class="ins-reports" role="group" aria-label="Insight reports">

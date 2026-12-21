@@ -68,5 +68,5 @@ export function examplePly(game: Summary, mode: Grouping, move: number) {
   if (mode === 'moves') return opponentPly(game.color, move)
   const ply = game.opening?.ply || 6
   const ourTurn = ply % 2 === (game.color === 'white' ? 0 : 1)
-  return Math.min(game.line.length, ply + Number(!ourTurn))
+  return Math.max(1, Math.min(game.line.length, ply + Number(!ourTurn)))
 }
