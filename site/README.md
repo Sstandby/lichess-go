@@ -128,6 +128,9 @@ on [Lichess](https://lichess.org/account/security).
 - [Brilliant moves](https://sstandby.github.io/lichess-go/#insights?view=brilliants)
   lets you filter sacrifices by outcome, replay them and compare your
   decisions with Stockfish’s top choices.
+- [Weaknesses](https://sstandby.github.io/lichess-go/#insights?view=weaknesses)
+  groups openings and variations by color, highlights recurring problems
+  and links each finding to your games.
 - **Opening DNA** follows exact moves from the starting position. Choose
   a side and follow the branches. Compare a position with peers or masters,
   practice a continuation or send the moves to **Opening finder** to search
@@ -151,6 +154,39 @@ on [Lichess](https://lichess.org/account/security).
 - **Progress** compares the recent and earlier halves of an **All games**
   report. For a fixed limit it compares two consecutive groups of up to
   100 games each.
+
+### Find a weakness to work on
+
+Select **Weaknesses** and choose a color. **Openings** groups games by
+the family name before the first colon. **Variations** uses the full
+Lichess opening name and ECO code. **Move orders** matches the moves
+from the initial position through the opponent’s chosen turn. It works
+even when the export has no opening names.
+
+A win scores one point and a draw scores half. Four wins and two draws in
+ten games give a score of 50%. The difference in percentage points compares
+that score with all your selected games as the same color. An opening goes
+on the review list after at least three games and two losses if your score
+is below 50% or at least five percentage points below your average for that
+color. Groups are ranked by total points short of the higher of 50% and
+your average. Choose **Any size** to include small samples and other results.
+
+Select a row to see an example. **Practice reply** starts from the position
+on the board when it’s your turn. **View games** puts losses first and
+opens each game at the first recorded opening error or the example depth.
+A low final score can reflect mistakes made later. The separate opening
+error count only uses games with evaluations or judgments in that phase.
+
+Expand **Recurring problems** to inspect mistakes by phase, tactical
+replies, missed wins, lost equal endgames and clock problems. Each row
+needs at least two affected games and counts each game once. A game can
+contribute to several rows. Checked sacrifices also appear here when
+multiple games contain a sacrifice marked **??**.
+
+**Difficult matchups** compares results by opponent style, rating gap and
+time control against your overall score in the current selection. It uses
+the same minimums as the opening review and excludes groups covering every
+game. Try **Within 100 points** to narrow the range of opponent ratings.
 
 ### Find your brilliant moves
 
