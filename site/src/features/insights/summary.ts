@@ -1,5 +1,5 @@
 import { sacrifices } from './brilliance/analysis.ts'
-import { type Game, type Ply, isError } from './game.ts'
+import { type Game, type MoveLabel, type Phase, type Ply, isError } from './game.ts'
 import { pieceActivity, style, tendencies } from './style.ts'
 import { clockStats, loss, opponents } from './trends.ts'
 import { mistakes, prediction } from './training.ts'
@@ -30,6 +30,16 @@ export function turns(game: Summary): Turn[] {
   })
 }
 
+function assessedPhases(moves: Ply[]) {
+  const phases = new Map<Phase, MoveLabel | undefined>()
+  for (const move of moves) {
+    if (move.cp == null && !move.judgment) continue
+    if (!phases.has(move.phase)) phases.set(move.phase, undefined)
+    if (!phases.get(move.phase) && isError(move)) phases.set(move.phase, { ply: move.ply, san: move.san })
+  }
+  return [...phases].map(([phase, error]) => ({ phase, error }))
+}
+
 // Keep full positions only for drills. A long archive can contain millions of plies.
 export function summarize(game: Game) {
   const { moves, us, theirs, ...info } = game
@@ -38,7 +48,7 @@ export function summarize(game: Game) {
   const endings = us.filter(m => m.phase === 'Endgame' && m.drop != null)
   const lost = game.result === 'loss' ? loss(game) : undefined
   return {
-    ...info, timed, style: row, traits: tendencies(game, row), activity: pieceActivity(game),
+    ...info, timed, phases: assessedPhases(us), style: row, traits: tendencies(game, row), activity: pieceActivity(game),
     time: clockStats(game), timeline: timed || game.analyzed ? timeline(us) : undefined,
     errors: us.filter(isError).length, blunders: us.filter(m => m.judgment === 'Blunder').length,
     endings: endings.length, precise: endings.filter(m => m.drop! <= 50).length,
